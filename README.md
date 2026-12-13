@@ -118,12 +118,12 @@ npm run dev
 - Tests unitaires pour chaque fonction
 - Tests d'intégration pour les workflows complets
 - Tests de sécurité pour les vulnérabilités connues
-- Couverture mesurée avec `hardhat coverage` (92 tests) : 100 % des lignes, 80,33 % des branches
+- Couverture mesurée avec `hardhat coverage` (92 tests, mocks exclus) : 100 % des lignes, 80,33 % des branches
 
 ### Développement
 
 - Maintenance de décembre 2026 menée comme une expérience AIDD-Flow sans relecture humaine, dans un cadre fixé à l'avance (le projet de 2025 n'a pas été construit avec AIDD-Flow).
-- Le cadre, la méthode et le bilan sont décrits dans [`docs/aidd/`](docs/aidd/).
+- Le cadre et la méthode sont décrits dans [`docs/aidd/`](docs/aidd/) ; le bilan y sera ajouté à la fin du chantier.
 - Documentation NatSpec complète
 - Standards de codage Solidity
 - Versioning sémantique
@@ -147,4 +147,4 @@ Projet de formation, sans processus de contribution défini.
 
 ## Licence
 
-Aucun fichier de licence n'est présent dans ce dépôt : sans licence explicite, ce sont les droits d'auteur par défaut qui s'appliquent.
+Aucun fichier de licence dans le dépôt. Les sources Solidity de `backend/contracts/` portent l'en-tête `SPDX-License-Identifier: MIT` ; le reste du code ne déclare aucune licence.
