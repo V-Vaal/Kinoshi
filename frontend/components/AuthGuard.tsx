@@ -16,12 +16,14 @@ const AuthGuard = ({
   requireProfile = false,
 }: AuthGuardProps) => {
   const { isAdmin, loadingRole } = useUser()
-  const { isConnected } = useAccount()
+  const { isConnected, address } = useAccount()
 
-  // Vérifier si le profil est complété
+  // Vérifier si le profil est complété (clé propre à l'adresse connectée)
   const hasProfile =
     typeof window !== 'undefined' &&
-    localStorage.getItem('kinoshi-risk-profile') !== null
+    !!address &&
+    localStorage.getItem(`kinoshi-risk-profile-${address.toLowerCase()}`) !==
+      null
 
   if (loadingRole) {
     return (

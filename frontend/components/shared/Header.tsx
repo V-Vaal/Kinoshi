@@ -2,7 +2,7 @@ import { ConnectButton } from '@rainbow-me/rainbowkit'
 import Image from 'next/image'
 import { useUser } from '@/context/UserContext'
 import { usePathname } from 'next/navigation'
-import { useDisconnect } from 'wagmi'
+import { useAccount, useDisconnect } from 'wagmi'
 import { useRouter } from 'next/navigation'
 import { Badge, Button } from '@/components/ui'
 import { LogOut, User, Shield, Wallet, Settings } from 'lucide-react'
@@ -11,12 +11,15 @@ const Header = () => {
   const { isAdmin, isAuthorized, loadingRole } = useUser()
   const pathname = usePathname()
   const { disconnect } = useDisconnect()
+  const { address } = useAccount()
   const router = useRouter()
 
-  // Vérifier si le profil est complété
+  // Vérifier si le profil est complété (clé propre à l'adresse connectée)
   const hasProfile =
     typeof window !== 'undefined' &&
-    localStorage.getItem('kinoshi-risk-profile') !== null
+    !!address &&
+    localStorage.getItem(`kinoshi-risk-profile-${address.toLowerCase()}`) !==
+      null
 
   let badge = null
   if (!loadingRole && isAuthorized()) {

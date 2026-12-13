@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { Info } from 'lucide-react'
 import { Tooltip } from 'react-tooltip'
+import { useAccount } from 'wagmi'
 
 const STRATEGIES = [
   {
@@ -46,12 +47,11 @@ const STRATEGIES = [
   },
 ]
 
-const getProfile = (): string | null => {
-  if (typeof window === 'undefined') return null
-  let saved: string | null = null
-  if (typeof window !== 'undefined') {
-    saved = localStorage.getItem('kinoshi-risk-profile')
-  }
+const getProfile = (address?: string): string | null => {
+  if (typeof window === 'undefined' || !address) return null
+  const saved = localStorage.getItem(
+    `kinoshi-risk-profile-${address.toLowerCase()}`
+  )
   if (!saved) return null
   try {
     const parsed = JSON.parse(saved)
@@ -62,11 +62,12 @@ const getProfile = (): string | null => {
 }
 
 const StrategySelector: React.FC = () => {
+  const { address } = useAccount()
   const [profile, setProfile] = useState<string | null>(null)
 
   useEffect(() => {
-    setProfile(getProfile())
-  }, [])
+    setProfile(getProfile(address))
+  }, [address])
 
   const recommendedKey = profile
     ? profile.toLowerCase() === 'conservateur'
