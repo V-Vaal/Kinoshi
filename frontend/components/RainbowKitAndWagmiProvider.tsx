@@ -7,7 +7,7 @@ import {
   lightTheme,
 } from '@rainbow-me/rainbowkit'
 import { rabbyWallet } from '@rainbow-me/rainbowkit/wallets'
-import { WagmiProvider } from 'wagmi'
+import { WagmiProvider, http } from 'wagmi'
 import { hardhat, sepolia, mainnet } from 'wagmi/chains'
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
 
@@ -30,6 +30,11 @@ const config = getDefaultConfig({
     process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ||
     '80a20fd75ed562869992eb8b7ae5161d',
   chains: activeChains,
+  // RPC Sepolia configurable (nœud local du test E2E, fournisseur dédié) ;
+  // sans la variable, wagmi retombe sur le RPC public de la chaîne.
+  transports: {
+    [sepolia.id]: http(process.env.NEXT_PUBLIC_RPC_URL_SEPOLIA || undefined),
+  },
   ssr: true, // Support SSR pour Next.js
   wallets: [
     {
