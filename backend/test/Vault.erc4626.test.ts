@@ -66,6 +66,37 @@ describe("Vault.sol – Conformité ERC-4626 et droits sur les parts", function 
       ).to.be.revertedWithCustomError(vault, "ERC20InsufficientAllowance");
     });
 
+    it("ne décrémente pas une allowance infinie", async function () {
+      const { vault, user1, user2, shares } = await loadFixture(
+        fixtureWithDeposit
+      );
+
+      await vault.connect(user1).approve(user2.address, ethers.MaxUint256);
+      await vault
+        .connect(user2)
+        .redeem(shares / 2n, user2.address, user1.address);
+
+      expect(await vault.allowance(user1.address, user2.address)).to.equal(
+        ethers.MaxUint256
+      );
+    });
+
+    it("revert en pause sans consommer l'allowance", async function () {
+      const { vault, owner, user1, user2, shares } = await loadFixture(
+        fixtureWithDeposit
+      );
+
+      await vault.connect(user1).approve(user2.address, shares);
+      await vault.connect(owner).pause();
+
+      await expect(
+        vault.connect(user2).redeem(shares, user2.address, user1.address)
+      ).to.be.revertedWithCustomError(vault, "Pausable__Paused");
+      expect(await vault.allowance(user1.address, user2.address)).to.equal(
+        shares
+      );
+    });
+
     it("le propriétaire n'a pas besoin d'allowance pour ses propres parts", async function () {
       const { vault, user1, shares } = await loadFixture(fixtureWithDeposit);
 

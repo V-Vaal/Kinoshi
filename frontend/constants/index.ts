@@ -1,13 +1,23 @@
 // constants/index.ts
+import { isAddress } from 'viem'
 
 // 🔐 Adresses des contrats déployés localement (Hardhat)
 // 💡 Généré automatiquement par le script de déploiement
 // 📝 Ne pas utiliser en prod/testnet sans adaptation
 
 // NEXT_PUBLIC_VAULT_ADDRESS remplace l'adresse déployée : le test E2E s'en sert pour
-// jouer le scénario contre un Vault déployé sur son fork local. Absente, l'adresse ci-dessous s'applique.
-export const vaultAddress = (process.env.NEXT_PUBLIC_VAULT_ADDRESS ||
-  '0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f') as `0x${string}`
+// jouer le scénario contre un Vault déployé sur son fork local. La variable est ignorée
+// dans un build de production (une valeur définie par erreur ne peut pas rediriger le site)
+// et doit être une adresse valide ; sinon l'adresse ci-dessous s'applique.
+const vaultAddressOverride =
+  process.env.NODE_ENV === 'production'
+    ? undefined
+    : process.env.NEXT_PUBLIC_VAULT_ADDRESS
+export const vaultAddress = (
+  vaultAddressOverride && isAddress(vaultAddressOverride)
+    ? vaultAddressOverride
+    : '0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f'
+) as `0x${string}`
 export const tokenRegistryAddress = '0x9D174cF76CAFFB271a02D92E83A259b8455E327C'
 
 export const mockTokenAddresses = {
