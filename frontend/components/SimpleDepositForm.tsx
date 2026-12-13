@@ -3,7 +3,11 @@
 import React, { useState, useEffect } from 'react'
 import { parseUnits, formatUnits } from 'viem'
 import { useAccount } from 'wagmi'
-import { writeContract, readContract } from 'wagmi/actions'
+import {
+  writeContract,
+  readContract,
+  waitForTransactionReceipt,
+} from 'wagmi/actions'
 import { wagmiConfig } from '@/components/RainbowKitAndWagmiProvider'
 import vaultAbiJson from '@/abis/Vault.abi.json'
 import { vaultAddress, mockTokenAddresses } from '@/constants'
@@ -23,6 +27,7 @@ import {
   AlertDescription,
 } from '@/components/ui'
 import { toast } from 'sonner'
+import { isUserRejection, WALLET_REJECTED_MESSAGE } from '@/utils/walletErrors'
 import { useWaitForTransactionReceipt } from 'wagmi'
 import { ArrowDown, Loader2 } from 'lucide-react'
 
@@ -307,7 +312,7 @@ const SimpleDepositForm: React.FC = () => {
 
       if (allowance < amountBigInt) {
         // Approuver d'abord
-        await writeContract(wagmiConfig, {
+        const approveHash = await writeContract(wagmiConfig, {
           abi: [
             {
               inputs: [
@@ -325,8 +330,13 @@ const SimpleDepositForm: React.FC = () => {
           args: [vaultAddress, amountBigInt],
         })
 
-        // Attendre la confirmation de l'approval
-        await new Promise((resolve) => setTimeout(resolve, 2000))
+        // Attendre le reçu de l'approve : le dépôt ne part qu'une fois l'allowance en place
+        const approveReceipt = await waitForTransactionReceipt(wagmiConfig, {
+          hash: approveHash,
+        })
+        if (approveReceipt.status !== 'success') {
+          throw new Error("L'approbation du dépôt a échoué.")
+        }
       }
 
       // Effectuer le dépôt
@@ -340,7 +350,10 @@ const SimpleDepositForm: React.FC = () => {
       setTxHash(hash as `0x${string}`)
     } catch (error) {
       let message = 'Erreur lors du dépôt. Veuillez réessayer.'
-      if (
+      const rejected = isUserRejection(error)
+      if (rejected) {
+        message = WALLET_REJECTED_MESSAGE
+      } else if (
         typeof error === 'object' &&
         error &&
         'message' in error &&
@@ -355,11 +368,15 @@ const SimpleDepositForm: React.FC = () => {
       }
       setContractError(message)
 
-      // Toast d'erreur
-      toast.error('❌ Erreur de dépôt', {
-        description: message,
-        duration: 5000,
-      })
+      // Toast : un refus dans le portefeuille n'est pas une erreur
+      if (rejected) {
+        toast.info('Dépôt annulé', { description: message, duration: 5000 })
+      } else {
+        toast.error('❌ Erreur de dépôt', {
+          description: message,
+          duration: 5000,
+        })
+      }
 
       // Dispatcher l'événement d'erreur
       window.dispatchEvent(new Event('deposit-error'))

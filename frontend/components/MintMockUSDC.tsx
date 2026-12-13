@@ -5,6 +5,7 @@ import { useVault } from '@/context/VaultContext'
 import { mockTokenAddresses } from '@/constants'
 import { KinoshiButton } from '@/components/ui'
 import { toast } from 'sonner'
+import { isUserRejection, WALLET_REJECTED_MESSAGE } from '@/utils/walletErrors'
 import { writeContract, readContract } from 'wagmi/actions'
 import { wagmiConfig } from '@/components/RainbowKitAndWagmiProvider'
 import mockUSDCAbiJson from '@/abis/MockUSDC.abi.json'
@@ -68,7 +69,11 @@ const MintMockUSDC: React.FC = () => {
       window.dispatchEvent(new Event('vault-refresh'))
       window.dispatchEvent(new Event('user-data-refresh'))
     } catch (e) {
-      toast.error('Erreur lors du mint : ' + (e as Error).message)
+      if (isUserRejection(e)) {
+        toast.info('Mint annulé', { description: WALLET_REJECTED_MESSAGE })
+      } else {
+        toast.error('Erreur lors du mint : ' + (e as Error).message)
+      }
     } finally {
       setLoading(false)
     }

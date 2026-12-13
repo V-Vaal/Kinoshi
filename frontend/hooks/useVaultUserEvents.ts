@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { usePublicClient } from 'wagmi'
-import { vaultAddress } from '@/constants'
+import { vaultAddress, vaultDeploymentBlock } from '@/constants'
 import vaultAbiJson from '@/abis/Vault.abi.json'
 import type { Abi } from 'viem'
 
@@ -58,7 +58,7 @@ export function useVaultUserEvents(userAddress?: string) {
               address: vaultAddress as `0x${string}`,
               event: depositedEvent as any,
               args: { user: userAddress as `0x${string}` }, // Correction: user selon l'ABI
-              fromBlock: 'earliest',
+              fromBlock: vaultDeploymentBlock,
             })
           : Promise.resolve([]),
         withdrawEvent
@@ -66,7 +66,7 @@ export function useVaultUserEvents(userAddress?: string) {
               address: vaultAddress as `0x${string}`,
               event: withdrawEvent as any,
               args: { user: userAddress as `0x${string}` },
-              fromBlock: 'earliest',
+              fromBlock: vaultDeploymentBlock,
             })
           : Promise.resolve([]),
         exitFeeEvent
@@ -74,7 +74,7 @@ export function useVaultUserEvents(userAddress?: string) {
               address: vaultAddress as `0x${string}`,
               event: exitFeeEvent as any,
               args: { user: userAddress as `0x${string}` },
-              fromBlock: 'earliest',
+              fromBlock: vaultDeploymentBlock,
             })
           : Promise.resolve([]),
       ])
