@@ -4,7 +4,7 @@ import type { HardhatUserConfig } from "hardhat/config";
 /**
  * Configuration du nœud local utilisé par le test de bout en bout du front.
  *
- * Le nœud forke Sepolia sur son dernier bloc, depuis un RPC public sans clé,
+ * Le nœud forke Sepolia environ 128 blocs (25 minutes) avant son dernier bloc, depuis un RPC public sans clé,
  * et garde le chainId 11155111 pour que les adresses déployées restent valides.
  * Un fork neuf est créé à chaque lancement, jamais sur un bloc figé.
  *

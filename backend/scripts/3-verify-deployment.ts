@@ -28,7 +28,7 @@ async function main() {
   // Adresses des contrats (à remplacer par les vraies adresses après déploiement)
   // Ces adresses doivent être mises à jour après chaque déploiement
   const CONTRACT_ADDRESSES = {
-    vault: "0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f", // Adresse du Vault
+    vault: "0xD11BE69bf4ddB386D7c7fd44f6852C485a192088", // Adresse du Vault (corrigé, déployé en décembre 2026)
     tokenRegistry: "0x9D174cF76CAFFB271a02D92E83A259b8455E327C", // Adresse du TokenRegistry
     mockPriceFeed: "0x3bdD022F03961DB8AfB9dD11daFc93AE2dc00a7C", // Adresse du MockPriceFeed
     mockUSDC: "0x779Ac1DbfA515735584946dE0B63E7Ff5Bc7A743", // Adresse du MockUSDC

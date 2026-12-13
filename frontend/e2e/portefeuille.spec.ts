@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { createPublicClient, http, parseAbi } from 'viem'
 import { sepolia } from 'viem/chains'
@@ -21,7 +22,18 @@ const client = createPublicClient({
 })
 
 const usdc = mockTokenAddresses.mUSDC as `0x${string}`
-const vault = vaultAddress as `0x${string}`
+// E2E_DEPLOY_VAULT=1 : le Vault testé est celui que le script du backend vient de
+// déployer sur le fork (adresse écrite dans backend/deployments/vault.sepolia.json)
+const vault = (
+  process.env.E2E_DEPLOY_VAULT
+    ? JSON.parse(
+        readFileSync(
+          path.join(__dirname, '../../backend/deployments/vault.sepolia.json'),
+          'utf-8'
+        )
+      ).vault
+    : vaultAddress
+) as `0x${string}`
 
 const balanceOf = (token: `0x${string}`, owner: `0x${string}`) =>
   client.readContract({
