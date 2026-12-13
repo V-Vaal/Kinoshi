@@ -36,7 +36,7 @@ Projet de formation (Alyra, 2025), **sur testnet uniquement, non audité**. Les 
 | mBONDS | [`0xDA5e992bE6DeBaB5DD117c1D159AF9ac5d9C36Ba`](https://sepolia.etherscan.io/address/0xDA5e992bE6DeBaB5DD117c1D159AF9ac5d9C36Ba) | [Sourcify](https://repo.sourcify.dev/11155111/0xDA5e992bE6DeBaB5DD117c1D159AF9ac5d9C36Ba) |
 | mEQUITY | [`0xEaB742DAF3cCcd542e6608893AEf5AE1BCE760a3`](https://sepolia.etherscan.io/address/0xEaB742DAF3cCcd542e6608893AEf5AE1BCE760a3) | [Sourcify](https://repo.sourcify.dev/11155111/0xEaB742DAF3cCcd542e6608893AEf5AE1BCE760a3) |
 
-Les huit contrats sont vérifiés sur Sourcify (correspondance exacte, recompilés depuis les sources et réglages du commit de déploiement pour ceux de 2025, commit cb4d475). Aucun ne l'est sur Etherscan : son formulaire de vérification est derrière un contrôle anti-robot que l'expérience ne contourne pas. L'ancien Vault (`0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f`) est **abandonné** : voir l'historique de sécurité.
+Les huit contrats sont vérifiés sur Sourcify (correspondance exacte, pour ceux de 2025, recompilés depuis les sources du commit cb4d475, identiques à celles du dernier commit avant le déploiement du 21 juillet 2025). Aucun ne l'est sur Etherscan : son formulaire de vérification est derrière un contrôle anti-robot que l'expérience ne contourne pas. L'ancien Vault (`0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f`) est **abandonné** : voir l'historique de sécurité.
 
 ## Tester sur Sepolia
 
