@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit",
     "copyabis": "ts-node scripts/copyabis.ts",
     "deploy:local": "hardhat run scripts/deploy.ts --network localhost",
-    "deploy:sepolia": "hardhat run scripts/deploy.sepolia.ts --network sepolia",
+    "deploy:sepolia": "hardhat run scripts/2-deploy.vault.sepolia.ts --network sepolia",
     "verify:sepolia": "hardhat verify --network sepolia"
   },
   "devDependencies": {
