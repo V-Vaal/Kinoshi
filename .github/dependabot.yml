@@ -1,0 +1,25 @@
+# Mises à jour de sécurité uniquement : open-pull-requests-limit: 0 coupe les PR de
+# mise à jour de version, et le groupe ci-dessous regroupe les correctifs de sécurité
+# d'un même dossier dans une seule PR au lieu d'une PR par paquet.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      securite:
+        applies-to: security-updates
+        patterns:
+          - "*"
+  - package-ecosystem: npm
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      securite:
+        applies-to: security-updates
+        patterns:
+          - "*"
