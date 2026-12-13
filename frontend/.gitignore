@@ -36,3 +36,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# playwright (captures et traces locales, hors git)
+/e2e/screenshots/
+/e2e/test-results/
+/playwright-report/
