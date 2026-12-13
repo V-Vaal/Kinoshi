@@ -8,7 +8,7 @@ const FORK_URL = 'http://127.0.0.1:8545'
 const deployVault = Boolean(process.env.E2E_DEPLOY_VAULT)
 
 // Test de bout en bout : un nœud Hardhat qui forke Sepolia (fork neuf à chaque
-// lancement, sur le dernier bloc) et le front en local relié à ce nœud.
+// lancement, 128 blocs avant le dernier) et le front en local relié à ce nœud.
 export default defineConfig({
   testDir: './e2e',
   outputDir: './e2e/test-results',

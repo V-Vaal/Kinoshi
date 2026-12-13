@@ -20,7 +20,7 @@ import { join } from "path";
  *   npx hardhat run scripts/2-deploy.vault.sepolia.ts --config hardhat.fork.config.ts
  */
 
-// Ancien Vault, déployé en 2025 : faille de redeem, jamais utilisé en production
+// Ancien Vault, déployé en 2025 et abandonné : faille de redeem
 const OLD_VAULT = "0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f";
 
 // Trésor du nouveau Vault, et compte qui doit signer le déploiement (administrateur du Vault)

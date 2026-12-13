@@ -22,7 +22,7 @@ async function main() {
     network.name,
     "(chainId:",
     network.chainId.toString(),
-    ")",
+    ")"
   );
 
   // Adresses des contrats (à remplacer par les vraies adresses après déploiement)
@@ -57,18 +57,18 @@ async function main() {
     console.log("   - Décimales:", vaultDecimals.toString());
     console.log(
       "   - Total Supply:",
-      ethers.formatUnits(totalSupply, vaultDecimals),
+      ethers.formatUnits(totalSupply, vaultDecimals)
     );
     console.log(
       "   - Total Assets:",
-      ethers.formatUnits(totalAssets, vaultDecimals),
+      ethers.formatUnits(totalAssets, vaultDecimals)
     );
 
     // 2. Vérification du TokenRegistry
     console.log("\n📋 Vérification du TokenRegistry...");
     const tokenRegistry = await ethers.getContractAt(
       "TokenRegistry",
-      CONTRACT_ADDRESSES.tokenRegistry,
+      CONTRACT_ADDRESSES.tokenRegistry
     );
 
     const tokenCount = await tokenRegistry.getTokenCount();
@@ -82,7 +82,7 @@ async function main() {
     console.log("\n📊 Vérification du MockPriceFeed...");
     const mockPriceFeed = await ethers.getContractAt(
       "MockPriceFeed",
-      CONTRACT_ADDRESSES.mockPriceFeed,
+      CONTRACT_ADDRESSES.mockPriceFeed
     );
 
     // Vérifier les prix des tokens
@@ -101,7 +101,7 @@ async function main() {
         if (hasPrice) {
           const [price, decimals] = await mockPriceFeed.getPrice(token.address);
           console.log(
-            `   - ${token.name}: ${ethers.formatUnits(price, decimals)} USDC`,
+            `   - ${token.name}: ${ethers.formatUnits(price, decimals)} USDC`
           );
         } else {
           console.log(`   - ${token.name}: Prix non défini`);
@@ -118,7 +118,7 @@ async function main() {
       try {
         const tokenContract = await ethers.getContractAt(
           "MockUSDC",
-          token.address,
+          token.address
         );
         const name = await tokenContract.name();
         const symbol = await tokenContract.symbol();
@@ -128,12 +128,12 @@ async function main() {
         console.log(`✅ ${name} (${symbol}):`);
         console.log(`   - Décimales: ${decimals}`);
         console.log(
-          `   - Total Supply: ${ethers.formatUnits(totalSupply, decimals)}`,
+          `   - Total Supply: ${ethers.formatUnits(totalSupply, decimals)}`
         );
       } catch (error) {
         console.log(
           `❌ Erreur lors de la vérification de ${token.name}:`,
-          error,
+          error
         );
       }
     }
@@ -150,7 +150,7 @@ async function main() {
       console.log(
         `   - Allocation ${i + 1}: ${weightPercentage.toFixed(1)}% (${
           allocation.active ? "Actif" : "Inactif"
-        })`,
+        })`
       );
     }
 
@@ -161,12 +161,12 @@ async function main() {
 
     console.log("✅ Frais vérifiés:");
     console.log(
-      `   - Frais de sortie: ${exitFeeBps} bps (${Number(exitFeeBps) / 100}%)`,
+      `   - Frais de sortie: ${exitFeeBps} bps (${Number(exitFeeBps) / 100}%)`
     );
     console.log(
       `   - Frais de gestion: ${managementFeeBps} bps (${
         Number(managementFeeBps) / 100
-      }%)`,
+      }%)`
     );
 
     // 7. Vérification des permissions
@@ -192,13 +192,13 @@ async function main() {
     console.log(
       `   - ${ethers.formatUnits(shares, 18)} shares → ${ethers.formatUnits(
         assets,
-        18,
-      )} USDC`,
+        18
+      )} USDC`
     );
 
     console.log("\n🎉 Vérification terminée avec succès!");
     console.log(
-      "Tous les contrats sont correctement déployés et configurés sur Sepolia.",
+      "Tous les contrats sont correctement déployés et configurés sur Sepolia."
     );
   } catch (error) {
     console.error("❌ Erreur lors de la vérification:", error);
@@ -207,17 +207,17 @@ async function main() {
 
     if (errorMessage.includes("contract not deployed")) {
       console.log(
-        "\n💡 Conseil: Assurez-vous que les contrats sont déployés avant de lancer la vérification.",
+        "\n💡 Conseil: Assurez-vous que les contrats sont déployés avant de lancer la vérification."
       );
       console.log("   Utilisez: npm run deploy:sepolia");
     }
 
     if (errorMessage.includes("invalid address")) {
       console.log(
-        "\n💡 Conseil: Mettez à jour les adresses des contrats dans ce script.",
+        "\n💡 Conseil: Mettez à jour les adresses des contrats dans ce script."
       );
       console.log(
-        "   Remplacez les adresses '0x...' par les vraies adresses déployées.",
+        "   Remplacez les adresses '0x...' par les vraies adresses déployées."
       );
     }
   }
