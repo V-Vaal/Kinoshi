@@ -1,7 +1,15 @@
 import { BaseError, UserRejectedRequestError } from 'viem'
 
 export const WALLET_REJECTED_MESSAGE =
-  "Transaction refusée dans votre portefeuille. Aucun fonds n'a été débité."
+  "Transaction refusée dans votre portefeuille : elle n'a pas été envoyée."
+
+/** Erreur du flux de dépôt dont le message est destiné à l'utilisateur */
+export class DepositFlowError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'DepositFlowError'
+  }
+}
 
 /**
  * Indique si une erreur vient d'un refus de l'utilisateur dans son portefeuille

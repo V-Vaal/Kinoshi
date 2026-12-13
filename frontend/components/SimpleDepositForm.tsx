@@ -3,11 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { parseUnits, formatUnits } from 'viem'
 import { useAccount } from 'wagmi'
-import {
-  writeContract,
-  readContract,
-  waitForTransactionReceipt,
-} from 'wagmi/actions'
+import { writeContract, readContract, getPublicClient } from 'wagmi/actions'
 import { wagmiConfig } from '@/components/RainbowKitAndWagmiProvider'
 import vaultAbiJson from '@/abis/Vault.abi.json'
 import { vaultAddress, mockTokenAddresses } from '@/constants'
@@ -27,7 +23,11 @@ import {
   AlertDescription,
 } from '@/components/ui'
 import { toast } from 'sonner'
-import { isUserRejection, WALLET_REJECTED_MESSAGE } from '@/utils/walletErrors'
+import {
+  DepositFlowError,
+  isUserRejection,
+  WALLET_REJECTED_MESSAGE,
+} from '@/utils/walletErrors'
 import { useWaitForTransactionReceipt } from 'wagmi'
 import { ArrowDown, Loader2 } from 'lucide-react'
 
@@ -278,6 +278,8 @@ const SimpleDepositForm: React.FC = () => {
     }
 
     setContractError(null)
+    // Vrai une fois l'approve minée : un refus ultérieur laisse l'allowance en place
+    let approveMined = false
     setIsLoading(true)
 
     // Dispatcher l'événement de début de dépôt
@@ -330,13 +332,29 @@ const SimpleDepositForm: React.FC = () => {
           args: [vaultAddress, amountBigInt],
         })
 
-        // Attendre le reçu de l'approve : le dépôt ne part qu'une fois l'allowance en place
-        const approveReceipt = await waitForTransactionReceipt(wagmiConfig, {
-          hash: approveHash,
-        })
-        if (approveReceipt.status !== 'success') {
-          throw new Error("L'approbation du dépôt a échoué.")
+        // Attendre le reçu de l'approve : le dépôt ne part qu'une fois l'allowance en place.
+        // Le client public rend un reçu « reverted » sans lever d'erreur, contrairement à
+        // waitForTransactionReceipt de wagmi/actions.
+        const publicClient = getPublicClient(wagmiConfig)
+        let approveStatus: 'success' | 'reverted'
+        try {
+          const approveReceipt = await publicClient.waitForTransactionReceipt({
+            hash: approveHash,
+            timeout: 120_000,
+          })
+          approveStatus = approveReceipt.status
+        } catch {
+          // Erreur d'attente (RPC, délai dépassé) : l'approve a pu être minée quand même
+          throw new DepositFlowError(
+            "Impossible de confirmer l'autorisation de dépense. Vérifiez votre portefeuille puis réessayez."
+          )
         }
+        if (approveStatus !== 'success') {
+          throw new DepositFlowError(
+            "L'autorisation de dépense a échoué sur la chaîne. Aucun dépôt n'a été effectué."
+          )
+        }
+        approveMined = true
       }
 
       // Effectuer le dépôt
@@ -352,7 +370,11 @@ const SimpleDepositForm: React.FC = () => {
       let message = 'Erreur lors du dépôt. Veuillez réessayer.'
       const rejected = isUserRejection(error)
       if (rejected) {
-        message = WALLET_REJECTED_MESSAGE
+        message = approveMined
+          ? `${WALLET_REJECTED_MESSAGE} L'autorisation de dépense accordée au Vault reste active.`
+          : WALLET_REJECTED_MESSAGE
+      } else if (error instanceof DepositFlowError) {
+        message = error.message
       } else if (
         typeof error === 'object' &&
         error &&
