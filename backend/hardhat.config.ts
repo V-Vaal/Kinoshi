@@ -22,7 +22,10 @@ dotenv.config();
  * - Toolbox pour les tests et la vérification
  */
 const config: HardhatUserConfig = {
-  solidity: "0.8.28",
+  // OpenZeppelin 5.6 utilise l'instruction mcopy (Cancun) : sans evmVersion explicite,
+  // Hardhat compile pour "paris" et la compilation échoue. Sepolia et le mainnet
+  // sont compatibles Cancun depuis 2024.
+  solidity: { version: "0.8.28", settings: { evmVersion: "cancun" } },
   networks: {
     // Réseau local Hardhat pour le développement et les tests
     hardhat: {
