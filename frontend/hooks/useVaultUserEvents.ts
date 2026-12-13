@@ -29,8 +29,6 @@ export function useVaultUserEvents(userAddress?: string) {
     setError(null)
 
     try {
-      console.log('🔄 Fetching vault events for user:', userAddress)
-
       const abi = (vaultAbiJson.abi ?? vaultAbiJson) as Abi
       // On ne garde que les events
       const eventsAbi = abi.filter((e) => e.type === 'event')
@@ -44,12 +42,6 @@ export function useVaultUserEvents(userAddress?: string) {
       const exitFeeEvent = eventsAbi.find(
         (e) => (e as any).name === 'ExitFeeApplied'
       )
-
-      console.log('📊 Found events:', {
-        deposited: !!depositedEvent,
-        withdraw: !!withdrawEvent,
-        exitFee: !!exitFeeEvent,
-      })
 
       // Récupérer les logs pour chaque type d'event
       const [depositedLogs, withdrawLogs, exitFeeLogs] = await Promise.all([
@@ -78,12 +70,6 @@ export function useVaultUserEvents(userAddress?: string) {
             })
           : Promise.resolve([]),
       ])
-
-      console.log('📊 Logs found:', {
-        deposited: depositedLogs.length,
-        withdraw: withdrawLogs.length,
-        exitFee: exitFeeLogs.length,
-      })
 
       // Traiter les logs
       const allLogs = [
@@ -147,7 +133,6 @@ export function useVaultUserEvents(userAddress?: string) {
       // Trier par timestamp décroissant (plus récent en premier)
       eventsWithTimestamps.sort((a, b) => b.timestamp - a.timestamp)
 
-      console.log('✅ Events processed:', eventsWithTimestamps.length)
       setEvents(eventsWithTimestamps)
     } catch (err) {
       console.error('❌ Error fetching vault events:', err)

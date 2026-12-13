@@ -65,12 +65,6 @@ const SimpleRedeemForm: React.FC = () => {
 
   useEffect(() => {
     if (isTxSuccess) {
-      // ✅ PHASE 1 - Plus besoin de mettre à jour le snapshot
-      // La logique ERC-4626 convertToAssets(userShares) gère tout automatiquement
-      console.log(
-        '✅ Retrait réussi - convertToAssets(userShares) sera mis à jour automatiquement'
-      )
-
       toast.success('✅ Retrait effectué avec succès !', {
         description:
           'Vos fonds ont été convertis en USDC et transférés vers votre wallet.',

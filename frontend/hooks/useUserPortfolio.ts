@@ -8,11 +8,7 @@ import { useUserHistory } from '@/hooks/useUserHistory'
 import { useTokenRegistry } from '@/context/TokenRegistryContext'
 import { mockTokenAddresses } from '@/constants'
 import mockPriceFeedAbiJson from '@/abis/MockPriceFeed.abi.json'
-import {
-  fromWei,
-  isRealisticValue,
-  debugDecimalCalculation,
-} from '@/utils/decimalUtils'
+import { fromWei, isRealisticValue } from '@/utils/decimalUtils'
 
 // ABI du Mock Price Feed
 const mockPriceFeedAbi = (mockPriceFeedAbiJson.abi ??
@@ -84,7 +80,6 @@ export const useUserPortfolio = (): UserPortfolio => {
         })
 
         setUserShares(shares as bigint)
-        console.log('🔍 User Shares:', formatUnits(shares as bigint, 18))
       } catch (error) {
         console.log('🔍 User Shares Error:', error)
         setUserShares(null)
@@ -113,7 +108,6 @@ export const useUserPortfolio = (): UserPortfolio => {
         })
 
         setTotalSupply(supply as bigint)
-        console.log('🔍 Total Supply:', formatUnits(supply as bigint, 18))
 
         // Récupérer totalAssets
         const totalAssets = await readContract(wagmiConfig, {
@@ -132,11 +126,6 @@ export const useUserPortfolio = (): UserPortfolio => {
 
         const totalAssetsFormatted = fromWei(totalAssets as bigint)
         setTotalAssetsValue(totalAssetsFormatted)
-        console.log(
-          '🔍 Total Assets (from Vault):',
-          totalAssetsFormatted,
-          'USDC'
-        )
       } catch (error) {
         console.log('🔍 Vault Data Error:', error)
         setTotalSupply(null)
@@ -168,7 +157,6 @@ export const useUserPortfolio = (): UserPortfolio => {
 
           const value = fromWei(portfolioAssets as bigint)
           setCurrentPortfolioValue(value)
-          console.log('🔍 Portfolio Value via convertToAssets:', value, 'USDC')
         } catch (error) {
           console.log('🔍 Portfolio Value Error:', error)
           setCurrentPortfolioValue(null)
@@ -205,13 +193,6 @@ export const useUserPortfolio = (): UserPortfolio => {
           // Donc on les convertit en float pour les calculs
           const priceFormatted = parseFloat(formatUnits(price, decimals))
           prices[allocation.token] = priceFormatted
-          console.log(
-            '🔍 Oracle Price for',
-            getTokenSymbol(allocation.token),
-            ':',
-            priceFormatted,
-            'USDC'
-          )
         } catch (error) {
           console.log(
             '🔍 Oracle Price Error for token:',
@@ -275,7 +256,6 @@ export const useUserPortfolio = (): UserPortfolio => {
 
             const value = parseFloat(formatUnits(portfolioAssets as bigint, 18))
             setCurrentPortfolioValue(value)
-            console.log('🔍 Portfolio Value refreshed:', value)
           } catch (error) {
             console.log('🔍 Portfolio Value refresh error:', error)
           }
@@ -337,17 +317,6 @@ export const useUserPortfolio = (): UserPortfolio => {
             oraclePrice > 0 ? userTokenValue / oraclePrice : 0
 
           // 🔍 DEBUG: Vérifier les valeurs ERC-4626
-          debugDecimalCalculation(
-            `ERC-4626 calculation for ${getTokenSymbol(allocation.token)}`,
-            {
-              allocationPercent: allocationPercent + '%',
-              amountInvestedInToken: amountInvestedInToken + ' USDC',
-              userTokenValue: userTokenValue + ' USDC',
-              oraclePrice: oraclePrice + ' USDC',
-              userTokenQuantity: userTokenQuantity,
-              totalPortfolioValue: currentValue + ' USDC',
-            }
-          )
 
           // ✅ Calculer la performance
           const tokenPerformance =
@@ -385,16 +354,6 @@ export const useUserPortfolio = (): UserPortfolio => {
 
     // 🔍 DEBUG: Vérification ERC-4626 complète
     if (totalAssetsValue !== null) {
-      console.log('🔍 ERC-4626 Verification:', {
-        totalAssetsFromVault: totalAssetsValue + ' USDC',
-        convertToAssetsUserShares: currentValue + ' USDC',
-        calculatedSumOfBreakdown: calculatedTotalValue + ' USDC',
-        userPortion:
-          userShares && totalSupply
-            ? Number(userShares) / Number(totalSupply)
-            : 0,
-        isConsistent: isConsistent,
-      })
     }
 
     return {
