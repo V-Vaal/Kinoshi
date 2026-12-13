@@ -5,6 +5,7 @@ Un seul scénario, dans `portefeuille.spec.ts` : connexion du wallet, profil de 
 ## Lancer
 
 ```bash
+(cd backend && npm ci)    # le nœud de fork tourne par `npx hardhat` dans backend/
 cd frontend
 npm ci
 npm run test:e2e

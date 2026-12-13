@@ -32,8 +32,12 @@ const config = getDefaultConfig({
   chains: activeChains,
   // RPC Sepolia configurable (nœud local du test E2E, fournisseur dédié) ;
   // sans la variable, wagmi retombe sur le RPC public de la chaîne.
+  // Dès qu'un `transports` est fourni, RainbowKit ne génère plus les transports
+  // par défaut : toutes les chaînes sélectionnables doivent y figurer.
   transports: {
     [sepolia.id]: http(process.env.NEXT_PUBLIC_RPC_URL_SEPOLIA || undefined),
+    [hardhat.id]: http(),
+    [mainnet.id]: http(),
   },
   ssr: true, // Support SSR pour Next.js
   wallets: [
