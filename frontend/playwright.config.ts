@@ -28,6 +28,8 @@ export default defineConfig({
         'npx hardhat node --config hardhat.fork.config.ts --hostname 127.0.0.1 --port 8545',
       cwd: '../backend',
       wait: { stdout: /Started HTTP and WebSocket JSON-RPC server/ },
+      // E2E_DEBUG=1 affiche le journal du nœud (requêtes JSON-RPC)
+      stdout: process.env.E2E_DEBUG ? 'pipe' : 'ignore',
       timeout: 120_000,
       reuseExistingServer: false,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 2_000 },

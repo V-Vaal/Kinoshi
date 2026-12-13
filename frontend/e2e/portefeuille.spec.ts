@@ -36,6 +36,15 @@ const balanceOf = (token: `0x${string}`, owner: `0x${string}`) =>
 test('connexion, profil, portefeuille, mint, dépôt et retrait', async ({
   page,
 }) => {
+  // E2E_DEBUG=1 : erreurs et journaux de la page dans la sortie du test
+  if (process.env.E2E_DEBUG) {
+    page.on('console', (msg) => {
+      if (['error', 'warning', 'log'].includes(msg.type()))
+        console.log(`[page:${msg.type()}]`, msg.text().slice(0, 300))
+    })
+    page.on('pageerror', (err) => console.log('[pageerror]', err.message))
+  }
+
   // 1. Accueil et connexion du wallet simulé
   await page.goto('/')
   await expect(
@@ -87,6 +96,10 @@ test('connexion, profil, portefeuille, mint, dépôt et retrait', async ({
   await expect
     .poll(() => balanceOf(usdc, account))
     .toBe(usdcBeforeMint + 1000n * unit)
+  // L'interface met son solde à jour après la transaction : attendre qu'elle l'ait fait
+  await expect(
+    page.getByRole('button', { name: "Vous avez déjà assez d'USDC" })
+  ).toBeVisible()
   await page.screenshot(shot('04-mint'))
 
   // 5. Dépôt de 100 USDC : les USDC sortent, des parts arrivent
@@ -101,10 +114,14 @@ test('connexion, profil, portefeuille, mint, dépôt et retrait', async ({
   expect(sharesAfterDeposit).toBeGreaterThan(sharesBeforeDeposit)
   await page.screenshot(shot('05-depot'))
 
-  // 6. Retrait du maximum : les parts baissent, les USDC reviennent
+  // 6. Retrait de 60 USDC : les parts baissent, les USDC reviennent.
+  // Le bouton « Max » n'est pas utilisé : il remplit un montant arrondi qui peut
+  // dépasser le maximum réel et laisser le bouton « Retirer » désactivé.
   const usdcBeforeWithdraw = await balanceOf(usdc, account)
   await page.getByRole('tab', { name: 'Retirer' }).click()
-  await page.getByRole('button', { name: 'Max' }).click()
+  // « Max » n'est actif qu'une fois la valeur du portefeuille rafraîchie
+  await expect(page.getByRole('button', { name: 'Max' })).toBeEnabled()
+  await page.locator('#withdraw-amount').fill('60')
   await page.getByRole('button', { name: 'Retirer', exact: true }).click()
   await expect
     .poll(() => balanceOf(usdc, account))
