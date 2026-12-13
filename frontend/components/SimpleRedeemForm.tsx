@@ -22,6 +22,7 @@ import {
   AlertDescription,
 } from '@/components/ui'
 import { toast } from 'sonner'
+import { isUserRejection, WALLET_REJECTED_MESSAGE } from '@/utils/walletErrors'
 import { useWaitForTransactionReceipt } from 'wagmi'
 import { ArrowUp, Loader2, Info } from 'lucide-react'
 
@@ -180,7 +181,10 @@ const SimpleRedeemForm: React.FC = () => {
       setTxHash(hash as `0x${string}`)
     } catch (error) {
       let message = 'Erreur lors du retrait. Veuillez réessayer.'
-      if (
+      const rejected = isUserRejection(error)
+      if (rejected) {
+        message = WALLET_REJECTED_MESSAGE
+      } else if (
         typeof error === 'object' &&
         error &&
         'message' in error &&
@@ -195,11 +199,15 @@ const SimpleRedeemForm: React.FC = () => {
       }
       setContractError(message)
 
-      // Toast d'erreur
-      toast.error('❌ Erreur de retrait', {
-        description: message,
-        duration: 5000,
-      })
+      // Toast : un refus dans le portefeuille n'est pas une erreur
+      if (rejected) {
+        toast.info('Retrait annulé', { description: message, duration: 5000 })
+      } else {
+        toast.error('❌ Erreur de retrait', {
+          description: message,
+          duration: 5000,
+        })
+      }
     } finally {
       setIsLoading(false)
     }

@@ -118,6 +118,28 @@ test('connexion, profil, portefeuille, mint, dépôt et retrait', async ({
   const usdcBeforeDeposit = await balanceOf(usdc, account)
   const sharesBeforeDeposit = await balanceOf(vault, account)
   await page.locator('#deposit-amount').fill('100')
+
+  // Refus dans le portefeuille : message clair, aucun fonds débité
+  await page.evaluate(() => localStorage.setItem('e2e-reject-next', '1'))
+  await page.getByRole('button', { name: 'Déposer', exact: true }).click()
+  await expect(
+    page.getByText(/Transaction refusée dans votre portefeuille/).first()
+  ).toBeVisible()
+  expect(await balanceOf(usdc, account)).toBe(usdcBeforeDeposit)
+  await page.screenshot(shot('05-depot-refuse'))
+
+  // Refus du dépôt après une approve minée : l'allowance reste, le message le dit
+  await page.evaluate(() => localStorage.setItem('e2e-reject-next', '2'))
+  await page.getByRole('button', { name: 'Déposer', exact: true }).click()
+  await expect(
+    page
+      .getByText(/L'autorisation de dépense accordée au Vault reste active/)
+      .first()
+  ).toBeVisible()
+  expect(await balanceOf(usdc, account)).toBe(usdcBeforeDeposit)
+  await page.screenshot(shot('05-depot-refuse-apres-approve'))
+
+  // Nouvel essai accepté
   await page.getByRole('button', { name: 'Déposer', exact: true }).click()
   await expect
     .poll(() => balanceOf(usdc, account))

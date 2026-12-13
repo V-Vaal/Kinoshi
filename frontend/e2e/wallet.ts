@@ -44,6 +44,21 @@ const walletInitScript = () => {
           return localStorage.getItem(FLAG) === '1'
             ? [{ parentCapability: 'eth_accounts' }]
             : []
+        case 'eth_sendTransaction':
+          // Refus simulé dans le portefeuille : la valeur du drapeau est le rang de la
+          // prochaine transaction à refuser (1 = la prochaine, 2 = la suivante, etc.)
+          {
+            const rank = Number(localStorage.getItem('e2e-reject-next') ?? 0)
+            if (rank > 1) {
+              localStorage.setItem('e2e-reject-next', String(rank - 1))
+            } else if (rank === 1) {
+              localStorage.removeItem('e2e-reject-next')
+              throw Object.assign(new Error('User rejected the request.'), {
+                code: 4001,
+              })
+            }
+          }
+          return rpc(method, params)
         default:
           return rpc(method, params)
       }
