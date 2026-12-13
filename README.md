@@ -25,18 +25,18 @@ Projet de formation (Alyra, 2025), **sur testnet uniquement, non audité**. Les 
 
 ## Contrats sur Sepolia
 
-| Contrat | Adresse |
-|---|---|
-| **Vault** (bloc 12329585) | [`0xD11BE69bf4ddB386D7c7fd44f6852C485a192088`](https://sepolia.etherscan.io/address/0xD11BE69bf4ddB386D7c7fd44f6852C485a192088) |
-| TokenRegistry | `0x9D174cF76CAFFB271a02D92E83A259b8455E327C` |
-| MockPriceFeed | `0x3bdD022F03961DB8AfB9dD11daFc93AE2dc00a7C` |
-| mUSDC | `0x779Ac1DbfA515735584946dE0B63E7Ff5Bc7A743` |
-| mGOLD | `0x20bb92Cb9C356e044E64Ad3b92BFb29e61bEfBf6` |
-| mBTC | `0x515ae1E0d488AC39309289fa6a9d25425f3e29c7` |
-| mBONDS | `0xDA5e992bE6DeBaB5DD117c1D159AF9ac5d9C36Ba` |
-| mEQUITY | `0xEaB742DAF3cCcd542e6608893AEf5AE1BCE760a3` |
+| Contrat | Adresse | Vérification |
+|---|---|---|
+| **Vault** (bloc 12329585) | [`0xD11BE69bf4ddB386D7c7fd44f6852C485a192088`](https://sepolia.etherscan.io/address/0xD11BE69bf4ddB386D7c7fd44f6852C485a192088) | [Sourcify](https://repo.sourcify.dev/11155111/0xD11BE69bf4ddB386D7c7fd44f6852C485a192088) |
+| TokenRegistry | [`0x9D174cF76CAFFB271a02D92E83A259b8455E327C`](https://sepolia.etherscan.io/address/0x9D174cF76CAFFB271a02D92E83A259b8455E327C) | [Sourcify](https://repo.sourcify.dev/11155111/0x9D174cF76CAFFB271a02D92E83A259b8455E327C) |
+| MockPriceFeed | [`0x3bdD022F03961DB8AfB9dD11daFc93AE2dc00a7C`](https://sepolia.etherscan.io/address/0x3bdD022F03961DB8AfB9dD11daFc93AE2dc00a7C) | [Sourcify](https://repo.sourcify.dev/11155111/0x3bdD022F03961DB8AfB9dD11daFc93AE2dc00a7C) |
+| mUSDC | [`0x779Ac1DbfA515735584946dE0B63E7Ff5Bc7A743`](https://sepolia.etherscan.io/address/0x779Ac1DbfA515735584946dE0B63E7Ff5Bc7A743) | [Sourcify](https://repo.sourcify.dev/11155111/0x779Ac1DbfA515735584946dE0B63E7Ff5Bc7A743) |
+| mGOLD | [`0x20bb92Cb9C356e044E64Ad3b92BFb29e61bEfBf6`](https://sepolia.etherscan.io/address/0x20bb92Cb9C356e044E64Ad3b92BFb29e61bEfBf6) | [Sourcify](https://repo.sourcify.dev/11155111/0x20bb92Cb9C356e044E64Ad3b92BFb29e61bEfBf6) |
+| mBTC | [`0x515ae1E0d488AC39309289fa6a9d25425f3e29c7`](https://sepolia.etherscan.io/address/0x515ae1E0d488AC39309289fa6a9d25425f3e29c7) | [Sourcify](https://repo.sourcify.dev/11155111/0x515ae1E0d488AC39309289fa6a9d25425f3e29c7) |
+| mBONDS | [`0xDA5e992bE6DeBaB5DD117c1D159AF9ac5d9C36Ba`](https://sepolia.etherscan.io/address/0xDA5e992bE6DeBaB5DD117c1D159AF9ac5d9C36Ba) | [Sourcify](https://repo.sourcify.dev/11155111/0xDA5e992bE6DeBaB5DD117c1D159AF9ac5d9C36Ba) |
+| mEQUITY | [`0xEaB742DAF3cCcd542e6608893AEf5AE1BCE760a3`](https://sepolia.etherscan.io/address/0xEaB742DAF3cCcd542e6608893AEf5AE1BCE760a3) | [Sourcify](https://repo.sourcify.dev/11155111/0xEaB742DAF3cCcd542e6608893AEf5AE1BCE760a3) |
 
-Le Vault est vérifié sur [Sourcify](https://repo.sourcify.dev/11155111/0xD11BE69bf4ddB386D7c7fd44f6852C485a192088) (correspondance exacte) ; il ne l'est pas sur Etherscan. Les autres contrats datent de 2025 et ne sont pas vérifiés. L'ancien Vault (`0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f`) est **abandonné** : voir l'historique de sécurité.
+Les huit contrats sont vérifiés sur Sourcify (correspondance exacte, recompilés depuis les sources et réglages du commit de déploiement pour ceux de 2025, commit cb4d475). Aucun ne l'est sur Etherscan : son formulaire de vérification est derrière un contrôle anti-robot que l'expérience ne contourne pas. L'ancien Vault (`0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f`) est **abandonné** : voir l'historique de sécurité.
 
 ## Tester sur Sepolia
 
