@@ -100,7 +100,6 @@ npm run dev
 - **Hardhat** : Environnement de développement et tests
 - **loadFixture** : Isolation des tests pour la fiabilité
 - **Coverage** : Analyse de couverture de code
-- **TDD** : Test-Driven Development
 
 ---
 
@@ -119,11 +118,12 @@ npm run dev
 - Tests unitaires pour chaque fonction
 - Tests d'intégration pour les workflows complets
 - Tests de sécurité pour les vulnérabilités connues
-- Couverture de code > 90%
+- Couverture mesurée avec `hardhat coverage` (92 tests, mocks exclus) : 100 % des lignes, 80,33 % des branches
 
 ### Développement
 
-- Code review obligatoire
+- Maintenance de décembre 2026 menée comme une expérience AIDD-Flow sans relecture humaine, dans un cadre fixé à l'avance (le projet de 2025 n'a pas été construit avec AIDD-Flow).
+- Le cadre et la méthode sont décrits dans [`docs/aidd/`](docs/aidd/) ; le bilan y sera ajouté à la fin du chantier.
 - Documentation NatSpec complète
 - Standards de codage Solidity
 - Versioning sémantique
@@ -134,27 +134,17 @@ npm run dev
 
 - **Développement** : Hardhat Network (localhost)
 - **Test** : Sepolia Testnet
-- **Production** : Ethereum Mainnet (prévu)
+
+Aucun déploiement sur le mainnet : le projet reste un projet de formation, sur testnet uniquement.
 
 ---
 
 ## Contribution
 
-1. Fork le projet
-2. Créer une branche feature (`git checkout -b feature/AmazingFeature`)
-3. Commit les changements (`git commit -m 'Add AmazingFeature'`)
-4. Push vers la branche (`git push origin feature/AmazingFeature`)
-5. Ouvrir une Pull Request
-
-### Standards de code
-
-- Suivre les conventions Solidity
-- Ajouter des tests pour les nouvelles fonctionnalités
-- Mettre à jour la documentation
-- Vérifier la couverture de tests
+Projet de formation, sans processus de contribution défini.
 
 ---
 
 ## Licence
 
-Ce projet est développé dans le cadre de la formation Alyra et suit les standards éducatifs de l'école.
+Aucun fichier de licence dans le dépôt. Les sources Solidity de `backend/contracts/` portent l'en-tête `SPDX-License-Identifier: MIT` ; le reste du code ne déclare aucune licence.
