@@ -4,7 +4,7 @@ Ce bilan s'appuie sur les PR, les revues archivées dans ce dossier, GitHub et S
 
 ## Ce qui a été fait
 
-Onze lots ont été fusionnés sur `main` le 13 décembre 2026, un par PR, avec pour chacun un plan, une revue par un agent indépendant (Claude Opus) et une CI verte. Le douzième est cette PR.
+Onze lots ont été fusionnés sur `main` le 13 décembre 2026, un par PR, avec pour chacun un plan, une revue par un agent indépendant (Claude Opus) et une CI verte. Le douzième est cette PR, qui n'est pas fusionnée : voir « Règles d'arrêt déclenchées ».
 
 | Lot | PR | Objet |
 |---|---|---|
@@ -26,7 +26,7 @@ Mesures : tests des contrats de 92 à 105, couverture des branches de 80,33 % à
 
 ## Revue indépendante
 
-Chaque lot a été relu par un agent Claude Opus (effort xhigh selon le plan) distinct de l'exécutant, avec un brief aux critères vérifiables. Sept lots sur onze ont reçu au moins un `CHANGES_REQUESTED` : 2, 4, 5, 6, 7, 8 et 10, soit 7 refus au total, jamais deux sur un même lot. Le lot 1 a reçu un APPROVE sous conditions. Les lots 3, 9 et 11 ont été approuvés au premier tour.
+Chaque lot a été relu par un agent Claude Opus (effort xhigh selon le plan) distinct de l'exécutant, avec un brief aux critères vérifiables. Sept lots sur onze ont reçu au moins un `CHANGES_REQUESTED` : 2, 4, 5, 6, 7, 8 et 10, soit 7 refus au total sur ces onze lots, jamais deux sur un même lot. Le lot 12, ce bilan, en a reçu deux : 9 refus en tout. Le lot 1 a reçu un APPROVE sous conditions. Les lots 3, 9 et 11 ont été approuvés au premier tour.
 
 Ce que les refus ont attrapé (détails dans chaque `REVIEW.md`) :
 - lot 2 : trois inexactitudes de `docs/aidd/README.md` : le compte exposé présenté sans rôle alors qu'il est le `treasury` immuable du Vault de 2025, les interventions humaines du 13 décembre omises, la clé Alchemy présentée sans dire qu'elle reste utilisable depuis l'historique ;
@@ -37,19 +37,20 @@ Ce que les refus ont attrapé (détails dans chaque `REVIEW.md`) :
 - lot 8 : un message affirmant à tort qu'aucun fonds n'avait été débité après une approve minée, et un revert d'approve non explicite ;
 - lot 10 : huit affirmations du README fausses ou enjolivées.
 
-La revue s'est aussi trompée une fois : au lot 10, son premier tour a appelé « boutons » trois appels de `/admin` dont l'un est une lecture ; elle l'a corrigé au second tour.
+Les revues se sont aussi trompées : au lot 10, le premier tour a appelé « boutons » trois appels de `/admin` dont l'un est une lecture ; au lot 12, le premier tour a proposé pour ce bilan une phrase inexacte sur les contrôles de production. Les deux erreurs ont été corrigées au tour suivant.
 
 ## Règles d'arrêt déclenchées
 
 - Lot 1 : les previews Vercel redirigeaient vers une connexion, ce que le plan interdit de franchir. La fusion a été suspendue jusqu'à ce que les previews deviennent accessibles par la session du navigateur de Val.
 - Révocation de la clé Alchemy : l'application n'offre que « Rotate API key » et « Delete App ». Elle n'a pas été révoquée.
 - Lot 7b : le formulaire de vérification d'Etherscan affiche un contrôle Cloudflare. Selon le journal, rien n'a été cliqué, et Etherscan n'a pas été retenté au lot 11.
+- Lot 12 (ce bilan) : deux `CHANGES_REQUESTED` consécutifs sur le même lot, ce que le plan traite comme une règle d'arrêt. Le premier relevait des chiffres et d'affirmations sans source (dont un chiffre d'alertes faux), le second de deux phrases restantes. Le lot est laissé non fusionné ; les deux correctifs du second tour ont été appliqués après coup, sans nouvelle revue. La protection de `main`, prévue après la fusion du bilan, n'est pas posée.
 
-Aucune autre règle d'arrêt n'a été déclenchée. Le déploiement du Vault a eu lieu sans repli : 1 déploiement et 3 transactions de configuration, toutes par le compte `0x2491…cb49` (nonces 207 à 210). Le premier lancement du script s'est arrêté juste après la création du Vault (un RPC en retard renvoyait « 0x ») ; la configuration a été reprise sans second déploiement, comme le plan le prévoyait.
+Aucune autre règle d'arrêt n'a été déclenchée avant le lot 12. Le déploiement du Vault a eu lieu sans repli : 1 déploiement et 3 transactions de configuration, toutes par le compte `0x2491…cb49` (nonces 207 à 210). Le premier lancement du script s'est arrêté juste après la création du Vault (un RPC en retard renvoyait « 0x ») ; la configuration a été reprise sans second déploiement, comme le plan le prévoyait.
 
 ## Retours arrière et incidents
 
-Aucun retour arrière (`git revert`) sur `main`. Selon le journal de l'exécutant, hors dépôt, la production a été contrôlée après la plupart des fusions qui touchaient le front (dans Chrome, ou par une simple requête HTTP aux lots 9 et 10 ; aucun contrôle n'y est noté après le lot 6), sans incident constaté. Ces contrôles ne sont archivés ni dans les PR ni dans les revues.
+Aucun retour arrière (`git revert`) sur `main`. Selon le journal de l'exécutant, hors dépôt, la production a été contrôlée après la plupart des fusions qui touchaient le front (dans Chrome, ou par une simple requête HTTP aux lots 9 et 10 ; aucun contrôle n'y est noté pour le lot 6), sans incident constaté. Ces contrôles ne sont archivés ni dans les PR ni dans les revues.
 
 Un échec de CI : au lot 6, `npm ci` sous Node 22 et npm 10 échouait (« Missing: zod@3.25.76 from lock file »), le lockfile du front ayant été généré avec npm 11. Corrigé par `npx npm@10 install --package-lock-only`, un commit postérieur à l'APPROVE, signalé en commentaire de PR. Les revues tournaient sous Node 24 et ne l'ont pas vu, `npm ci` passant sous npm 11.
 
@@ -79,7 +80,6 @@ Le plan prévoyait zéro relecture de code. Ce qui s'est quand même passé :
 - Chaque fusion avait une CI verte et une revue APPROVE, mais trois PR ont reçu après l'APPROVE un commit fusionné sans nouvelle revue : le lockfile régénéré du lot 6, la phrase de README que la revue du lot 10 posait comme condition, une précision du README au lot 11. La CI ne contient pas l'E2E, et la revue d'un lot n'a regardé que ce lot.
 - Les vérifications locales ont tourné sous Node 24 au lieu de Node 22 (indisponible), écart consigné dans les revues ; la CI tourne en Node 22.
 - Le gate E2E s'est écarté du plan : le fork passe par la passerelle publique de Tenderly (publicnode n'est pas un nœud d'archive), le navigateur est le Chrome du système, et le retrait porte sur 60 USDC au lieu du bouton « Max ». Il a aussi échoué de façon isolée à la connexion du wallet, cause non établie (10 passes sur 11 au lot 6, première passe en échec au lot 8).
-- Le garde-fou de l'outil a bloqué la suppression de `.aidd-flow/cache/` (hors dépôt, à nettoyer à la main).
 - Le journal d'exécution est tenu par l'exécutant lui-même. Les chiffres cités ici ont été recoupés avec GitHub (PR, alertes, exécutions de CI) et Sepolia, pas avec une source indépendante du chantier.
 
 ## État de fin de chantier
