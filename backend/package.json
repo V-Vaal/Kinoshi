@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "scripts": {
     "test": "hardhat test",
-    "lint": "eslint . --ext .ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
