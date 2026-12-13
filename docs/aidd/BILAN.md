@@ -1,6 +1,6 @@
 # Bilan de l'expérience AIDD-Flow (décembre 2026)
 
-Ce bilan se limite à ce qui se vérifie dans les PR, les `REVIEW.md` archivés dans ce dossier ou sur GitHub et sur Sepolia. Ce qui relève de l'interprétation est signalé comme hypothèse.
+Ce bilan s'appuie sur les PR, les revues archivées dans ce dossier, GitHub et Sepolia. Les faits qui ne figurent que dans le journal de l'exécutant, hors dépôt, sont signalés comme tels ; ce qui relève de l'interprétation est signalé comme hypothèse.
 
 ## Ce qui a été fait
 
@@ -20,16 +20,16 @@ Onze lots ont été fusionnés sur `main` le 13 décembre 2026, un par PR, avec 
 | 10 | #38 | README final et `SECURITY.md` |
 | 11 | #39 | Vérification Sourcify des contrats de 2025, liens dans le README |
 
-Les réglages du dépôt (topics, suppression automatique des branches fusionnées, projets désactivés, signalement privé) et la suppression de 15 branches fusionnées se sont faits hors PR, au lot 10 et au lot 11. La protection de `main` est posée après la fusion de ce bilan.
+Les réglages du dépôt (topics, suppression automatique des branches fusionnées, projets désactivés, signalement privé) et la suppression de 15 branches fusionnées se sont faits hors PR, au lot 10 et au lot 11. La protection de `main` n'est pas posée à la date de ce bilan : elle doit l'être après sa fusion.
 
-Mesures : tests des contrats de 92 à 105, couverture des branches de 80,33 % à 82,26 % (100 % des lignes dans les deux cas, mocks exclus). Alertes Dependabot ouvertes : 203 avant le lot 6 (dont 6 critiques), 28 depuis, aucune critique.
+Mesures : tests des contrats de 92 à 105, couverture des branches de 80,33 % à 82,26 % (100 % des lignes dans les deux cas, mocks exclus). Alertes Dependabot : la fusion du lot 1 en a fermé 42, dont 4 critiques, celle du lot 6 en a fermé 227, dont 7 critiques ; 28 restent ouvertes, aucune critique (relevé de l'API GitHub, qui date les fermetures).
 
 ## Revue indépendante
 
-Chaque lot a été relu par un agent Claude Opus (effort xhigh) distinct de l'exécutant, avec un brief fermé et des critères vérifiables. Sept lots sur onze ont reçu au moins un `CHANGES_REQUESTED` : 2, 4, 5, 6, 7, 8 et 10, soit 7 refus au total, jamais deux sur un même lot. Le lot 1 a reçu un APPROVE sous conditions. Les lots 3, 9 et 11 ont été approuvés au premier tour.
+Chaque lot a été relu par un agent Claude Opus (effort xhigh selon le plan) distinct de l'exécutant, avec un brief aux critères vérifiables. Sept lots sur onze ont reçu au moins un `CHANGES_REQUESTED` : 2, 4, 5, 6, 7, 8 et 10, soit 7 refus au total, jamais deux sur un même lot. Le lot 1 a reçu un APPROVE sous conditions. Les lots 3, 9 et 11 ont été approuvés au premier tour.
 
 Ce que les refus ont attrapé (détails dans chaque `REVIEW.md`) :
-- lot 2 : une description du compte exposé inexacte ;
+- lot 2 : trois inexactitudes de `docs/aidd/README.md` : le compte exposé présenté sans rôle alors qu'il est le `treasury` immuable du Vault de 2025, les interventions humaines du 13 décembre omises, la clé Alchemy présentée sans dire qu'elle reste utilisable depuis l'historique ;
 - lot 4 : deux phrases fausses ajoutées par le lot lui-même ;
 - lot 5 : un transport RPC limité à Sepolia qui levait une erreur sur les autres réseaux ;
 - lot 6 : une alerte haute (`tar`) qui avait un correctif compatible ;
@@ -37,30 +37,28 @@ Ce que les refus ont attrapé (détails dans chaque `REVIEW.md`) :
 - lot 8 : un message affirmant à tort qu'aucun fonds n'avait été débité après une approve minée, et un revert d'approve non explicite ;
 - lot 10 : huit affirmations du README fausses ou enjolivées.
 
-Les revues se sont aussi trompées : le brief du lot 7 annonçait 3 immuables au lieu de 5, et la revue du lot 10 a appelé « boutons » trois appels dont l'un est une lecture. Dans les deux cas l'erreur a été corrigée au tour suivant.
+La revue s'est aussi trompée une fois : au lot 10, son premier tour a appelé « boutons » trois appels de `/admin` dont l'un est une lecture ; elle l'a corrigé au second tour.
 
 ## Règles d'arrêt déclenchées
 
 - Lot 1 : les previews Vercel redirigeaient vers une connexion, ce que le plan interdit de franchir. La fusion a été suspendue jusqu'à ce que les previews deviennent accessibles par la session du navigateur de Val.
 - Révocation de la clé Alchemy : l'application n'offre que « Rotate API key » et « Delete App ». Elle n'a pas été révoquée.
-- Lot 7b : le formulaire de vérification d'Etherscan affiche un contrôle Cloudflare. Rien n'a été cliqué, et Etherscan n'a pas été retenté au lot 11.
+- Lot 7b : le formulaire de vérification d'Etherscan affiche un contrôle Cloudflare. Selon le journal, rien n'a été cliqué, et Etherscan n'a pas été retenté au lot 11.
 
-Aucune autre règle d'arrêt n'a été déclenchée. Le déploiement du Vault a eu lieu sans repli : 1 déploiement et 3 transactions de configuration, toutes par le compte `0x2491…cb49` (nonces 207 à 210).
+Aucune autre règle d'arrêt n'a été déclenchée. Le déploiement du Vault a eu lieu sans repli : 1 déploiement et 3 transactions de configuration, toutes par le compte `0x2491…cb49` (nonces 207 à 210). Le premier lancement du script s'est arrêté juste après la création du Vault (un RPC en retard renvoyait « 0x ») ; la configuration a été reprise sans second déploiement, comme le plan le prévoyait.
 
 ## Retours arrière et incidents
 
-Aucun retour arrière (`revert`) et aucun incident de production constaté. Après chaque fusion qui touchait le front, la production a été contrôlée dans Chrome ou par requête (accueil, `/portefeuille` sans wallet, console sans erreur d'application).
+Aucun retour arrière (`git revert`) sur `main`. Selon le journal de l'exécutant, hors dépôt, la production a été contrôlée après la plupart des fusions qui touchaient le front (dans Chrome, ou par une simple requête HTTP aux lots 9 et 10 ; aucun contrôle n'y est noté après le lot 6), sans incident constaté. Ces contrôles ne sont archivés ni dans les PR ni dans les revues.
 
-Un échec de CI : au lot 6, `npm ci` sous Node 22 et npm 10 échouait (« Missing: zod@3.25.76 from lock file »), le lockfile du front ayant été généré avec npm 11. Corrigé par `npx npm@10 install --package-lock-only`, un commit postérieur à l'APPROVE, signalé en commentaire de PR. Les revues tournaient sous Node 24 et n'auraient pas vu ce défaut.
+Un échec de CI : au lot 6, `npm ci` sous Node 22 et npm 10 échouait (« Missing: zod@3.25.76 from lock file »), le lockfile du front ayant été généré avec npm 11. Corrigé par `npx npm@10 install --package-lock-only`, un commit postérieur à l'APPROVE, signalé en commentaire de PR. Les revues tournaient sous Node 24 et ne l'ont pas vu, `npm ci` passant sous npm 11.
 
 ## Interventions humaines
 
 Le plan prévoyait zéro relecture de code. Ce qui s'est quand même passé :
-- Val s'est connecté à Vercel dans Chrome le 13 décembre, ce qui a débloqué les previews (non prévu par le plan).
-- Une réponse de Val sur le lot 1, relayée par la session de planification, a précisé la marche à suivre pour le contrôle du preview. Elle ne contenait aucune autorisation nouvelle.
-- Val a relancé le chantier après une interruption de la session (« Continue le chantier ») et après une limite d'usage (« Ok, reprends »).
-- Les vérifications locales ont tourné sous Node 24 au lieu de Node 22 (Node 22 indisponible), écart consigné dans les revues.
-- Le garde-fou de l'outil a bloqué la suppression des fichiers de `.aidd-flow/cache/`, qui restent à supprimer à la main.
+- Les previews Vercel, qui redirigeaient vers une connexion, sont devenues accessibles en cours de session, une session Vercel étant active dans le navigateur. D'après un message relayé par la session de planification, Val s'était connecté ; l'agent ne l'a pas vérifié. Le plan ne prévoyait pas cette intervention.
+- Une réponse de Val sur le lot 1, relayée par la session de planification : refaire le contrôle du preview selon le plan, puis appliquer les règles de fusion ; si Vercel demandait quoi que ce soit, contrôler un build local dans Chrome à la place, consigné comme écart ; reporter sharp au lot 6. Selon ce message, il ne contenait aucune autorisation nouvelle ; le repli par build local n'était pourtant pas dans le plan.
+- Selon l'exécutant, Val a relancé le chantier deux fois, après une interruption de la session puis après une limite d'usage (seul ce dernier arrêt figure dans le journal).
 
 ## Ce qui n'est pas fait
 
@@ -69,17 +67,21 @@ Le plan prévoyait zéro relecture de code. Ce qui s'est quand même passé :
 - 28 alertes Dependabot restent ouvertes : 9 hautes (3 backend, 6 frontend), 14 moyennes, 5 faibles.
 - Les contrats ne sont vérifiés sur Etherscan pour aucun des huit (Sourcify seulement).
 - Défauts de `redeem` antérieurs au chantier non corrigés (rachat bloqué par l'oracle ou un `burn` public, inflation par don sur un Vault vide, événement `Withdraw` absent, `maxRedeem` en pause), et plusieurs limites de conception listées dans le README.
-- `LangContext` et `lib/i18n` restent dans le front (le retrait aurait demandé de ré-indenter du code), ainsi que 9 `any` et des imports devenus inutiles.
+- `LangContext` et `lib/i18n` restent dans le front (le retrait aurait demandé de ré-indenter du code), ainsi que 9 `any` et des imports inutilisés.
 - L'E2E n'est pas lancé en CI.
+- `no-explicit-any` et `prefer-const` restent en `warn` dans le lint du front, alors que la revue du lot 6 demandait de les repasser en `error` après le lot 9.
 
 ## Limites de l'expérience (hypothèses)
 
 - Le plan, l'exécution et la revue viennent de la même famille de modèles. Rien ne permet de dire que les revues auraient attrapé ce qu'un relecteur humain aurait attrapé, ni l'inverse. Les 7 refus montrent que la revue indépendante trouve des défauts, pas qu'elle les trouve tous.
 - Les revues vérifient ce que leur brief leur demande de vérifier. Un défaut hors brief n'a de chances d'être vu que si le Reviewer sort du cadre. Plusieurs défauts antérieurs de `redeem` n'ont été vus que parce que la revue du lot 7 les a cherchés.
 - Les règles de fusion se sont appliquées à un seul dépôt, sur une journée, avec un plan écrit à l'avance. Ce bilan ne permet pas de conclure sur d'autres projets ou d'autres durées.
-- La fusion automatique n'a rien fusionné qu'une CI verte et une revue APPROVE n'aient validé, mais la CI ne contient pas l'E2E, et la revue d'un lot n'a regardé que ce lot.
+- Chaque fusion avait une CI verte et une revue APPROVE, mais trois PR ont reçu après l'APPROVE un commit fusionné sans nouvelle revue : le lockfile régénéré du lot 6, la phrase de README que la revue du lot 10 posait comme condition, une précision du README au lot 11. La CI ne contient pas l'E2E, et la revue d'un lot n'a regardé que ce lot.
+- Les vérifications locales ont tourné sous Node 24 au lieu de Node 22 (indisponible), écart consigné dans les revues ; la CI tourne en Node 22.
+- Le gate E2E s'est écarté du plan : le fork passe par la passerelle publique de Tenderly (publicnode n'est pas un nœud d'archive), le navigateur est le Chrome du système, et le retrait porte sur 60 USDC au lieu du bouton « Max ». Il a aussi échoué de façon isolée à la connexion du wallet, cause non établie (10 passes sur 11 au lot 6, première passe en échec au lot 8).
+- Le garde-fou de l'outil a bloqué la suppression de `.aidd-flow/cache/` (hors dépôt, à nettoyer à la main).
 - Le journal d'exécution est tenu par l'exécutant lui-même. Les chiffres cités ici ont été recoupés avec GitHub (PR, alertes, exécutions de CI) et Sepolia, pas avec une source indépendante du chantier.
 
 ## État de fin de chantier
 
-CI verte sur `main` (backend et frontend). Le gate de secrets (`git grep` sur les clés privées et les URL de clé d'API, hors JSON) ne trouve aucun fichier. Le scénario E2E passe contre `main`. Plans et revues de chaque lot sont dans les dossiers numérotés de ce répertoire.
+CI verte sur `main` (backend et frontend). Le gate de secrets (`git grep` sur les clés privées et les URL de clé d'API, hors JSON) ne trouve aucun fichier. Le scénario E2E passe contre `main`. Plans et revues des lots 2 à 11 sont dans les dossiers numérotés de ce répertoire ; la revue du lot 1 est un commentaire de la PR #11.
