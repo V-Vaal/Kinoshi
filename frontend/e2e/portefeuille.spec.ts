@@ -128,6 +128,17 @@ test('connexion, profil, portefeuille, mint, dépôt et retrait', async ({
   expect(await balanceOf(usdc, account)).toBe(usdcBeforeDeposit)
   await page.screenshot(shot('05-depot-refuse'))
 
+  // Refus du dépôt après une approve minée : l'allowance reste, le message le dit
+  await page.evaluate(() => localStorage.setItem('e2e-reject-next', '2'))
+  await page.getByRole('button', { name: 'Déposer', exact: true }).click()
+  await expect(
+    page
+      .getByText(/L'autorisation de dépense accordée au Vault reste active/)
+      .first()
+  ).toBeVisible()
+  expect(await balanceOf(usdc, account)).toBe(usdcBeforeDeposit)
+  await page.screenshot(shot('05-depot-refuse-apres-approve'))
+
   // Nouvel essai accepté
   await page.getByRole('button', { name: 'Déposer', exact: true }).click()
   await expect
