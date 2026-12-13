@@ -1,4 +1,8 @@
 .env*
+!.env.example
+
+# sorties de compilation
+bin/
 
 # sécurité et propreté
 *.md~          
