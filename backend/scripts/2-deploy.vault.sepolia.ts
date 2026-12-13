@@ -7,7 +7,7 @@ import {
   mockTokenAddresses,
   tokenRegistryAddress,
   mockOracleAddress,
-} from "../../frontend/constants/mocks.sepolia";
+} from "../../frontend/constants";
 
 async function main() {
   const [deployer] = await ethers.getSigners();
