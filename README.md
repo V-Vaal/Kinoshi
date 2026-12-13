@@ -3,13 +3,13 @@
 [![Backend](https://github.com/V-Vaal/Kinoshi/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/V-Vaal/Kinoshi/actions/workflows/backend-ci.yml)
 [![Frontend](https://github.com/V-Vaal/Kinoshi/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/V-Vaal/Kinoshi/actions/workflows/frontend-ci.yml)
 
-Un Vault ERC-4626 qui répartit les dépôts en USDC entre quatre actifs réels tokenisés (or, bitcoin, obligations, actions) selon un profil de risque, avec une DApp Next.js pour déposer et retirer. Démo : <https://kinoshiio.vercel.app> (réseau Sepolia).
+Un Vault ERC-4626 qui, pour chaque dépôt en USDC, crée l'équivalent en quatre actifs réels tokenisés simulés (or, bitcoin, obligations, actions) selon une allocation fixée par l'administrateur (un profil de risque est demandé, mais seule la stratégie « Équilibrée » existe), avec une DApp Next.js pour déposer et retirer. Démo : <https://kinoshiio.vercel.app> (réseau Sepolia).
 
 | Accueil | Portefeuille | Dépôt |
 |---|---|---|
 | ![Accueil](docs/images/accueil.png) | ![Portefeuille](docs/images/portefeuille.png) | ![Dépôt](docs/images/depot.png) |
 
-Captures prises par le test E2E, juste après chaque transaction et avant le rafraîchissement des données (d'où « Aucun actif RWA trouvé » et la valeur « ... » sur la deuxième et la troisième).
+Captures prises par le test E2E : la deuxième à l'arrivée sur la page, pendant le chargement des soldes (« ... ») ; la troisième juste après le dépôt, avant le rafraîchissement des données (« Aucun actif RWA trouvé », valeur « ... »).
 
 ## Statut
 
@@ -43,7 +43,7 @@ Le Vault est vérifié sur [Sourcify](https://repo.sourcify.dev/11155111/0xD11BE
 1. Installer un wallet (MetaMask) et obtenir de l'ETH Sepolia sur un faucet public, par exemple <https://faucets.chain.link/sepolia>.
 2. Ouvrir la démo, connecter le wallet sur le réseau Sepolia (chainId 11155111) et renseigner son profil de risque.
 3. Sur « Portefeuille », cliquer sur « Obtenir 1000 USDC (test) » : le mock mUSDC est mintable librement.
-4. Déposer au moins 50 USDC (deux transactions : approbation, puis dépôt), puis retirer. Le retrait applique des frais de sortie de 0,5 %.
+4. Déposer au moins 50 USDC (deux transactions : approbation, puis dépôt), puis retirer (50 USDC au minimum également). Le retrait applique des frais de sortie de 0,5 %.
 
 ## Lancer en local
 
@@ -54,7 +54,7 @@ Prérequis : Node.js 22 et npm 10.
 (cd frontend && npm ci && cp .env.example .env.local && npm run dev)
 ```
 
-Le front lit les contrats de Sepolia ; `NEXT_PUBLIC_RPC_URL_SEPOLIA` permet d'indiquer un RPC. Les ABI se régénèrent avec `cd backend && npm run copyabis`. Déployer un Vault corrigé : `cd backend && npm run deploy:sepolia` (script de redéploiement de décembre 2026, décrit dans son en-tête).
+Le front lit les contrats de Sepolia ; `NEXT_PUBLIC_RPC_URL_SEPOLIA` permet d'indiquer un RPC. Les ABI se régénèrent avec `cd backend && npm run copyabis`. `npm run deploy:sepolia` (dans `backend/`) est le script du redéploiement de décembre 2026, réservé au compte administrateur `0x2491…cb49` : il recopie la configuration de l'ancien Vault et ne sert pas à un déploiement générique.
 
 **Test de bout en bout** : `cd frontend && npm run test:e2e` joue le parcours complet (connexion, profil, mint, dépôt, refus de wallet, retrait) dans Chrome sur un fork local de Sepolia, avec un wallet simulé. Détails et limites dans [`frontend/e2e/README.md`](frontend/e2e/README.md).
 
@@ -66,8 +66,10 @@ Le front lit les contrats de Sepolia ; `NEXT_PUBLIC_RPC_URL_SEPOLIA` permet d'in
 
 - **Non audité** ; mocks publics, oracle modifiable, aucun déploiement sur mainnet.
 - Défauts de `redeem` **non corrigés** : le rachat total peut être bloqué par un changement de prix de l'oracle ou par un `burn` public d'un mock ; un don à un Vault vide permet d'inflater le prix de la part (la victime reçoit 0 part) ; `redeem` n'émet pas l'événement ERC-4626 `Withdraw` ; `maxRedeem` ne passe pas à 0 en pause.
-- La page `/admin` n'est protégée que côté client (affichage). Les écritures restent protégées on-chain par les rôles `AccessControl`.
-- Front : le bouton « Max » du retrait peut laisser « Retirer » désactivé ; un changement de compte entre l'approbation et le dépôt n'est pas détecté ; l'historique des prix de l'oracle est presque vide ; `npm run copy-abis` du front vise un mauvais chemin (utiliser celui du backend) ; `hardhat verify` ne fonctionne plus (API Etherscan v1 supprimée).
+- La page `/admin` n'est protégée que côté client (affichage). Les écritures restent protégées on-chain : rôles `AccessControl` sur le Vault, `Ownable` sur le TokenRegistry et le MockPriceFeed. Trois boutons de `/admin` appellent des fonctions absentes des ABI (`toggleTokenStatus`, `withdrawTreasury`, `treasuryBalance`) et ne peuvent pas fonctionner.
+- Admin : un seul compte (EOA), sans timelock ; `accrueManagementFee` n'a pas de plafond (l'admin peut créer autant de parts qu'il veut, une fois par jour) ; `setAllocations` accepte les doublons ; `setFeeReceiver` et `setTokenActive` n'émettent pas d'événement.
+- Conception de démonstration : `redeem` minte l'USDC versé au lieu de rendre les dépôts, qui restent dans le Vault hors de `totalAssets` ; l'oracle n'a pas de date de fraîcheur ; l'optimizer du compilateur est désactivé.
+- Front : le bouton « Max » du retrait peut laisser « Retirer » désactivé ; un changement de compte entre l'approbation et le dépôt n'est pas détecté ; l'historique des prix de l'oracle est presque vide ; `npm run copy-abis` du front vise un mauvais chemin (utiliser celui du backend) ; `hardhat verify` ne vérifie plus sur Sourcify (hardhat-verify 2.1.4 appelle son API v1, supprimée) ; sur Etherscan, il demande une clé d'API (non testé).
 - Pas de CSP : les en-têtes de sécurité sont posés, mais une politique stricte demande un réglage avec les connecteurs de wallet.
 
 ## Historique de sécurité
@@ -77,7 +79,7 @@ Le front lit les contrats de Sepolia ; `NEXT_PUBLIC_RPC_URL_SEPOLIA` permet d'in
 
 ## Maintenance de décembre 2026 (AIDD-Flow)
 
-La maintenance de décembre 2026 est une expérience menée avec AIDD-Flow **sans relecture humaine**, dans un cadre fixé à l'avance : un plan par lot, une revue indépendante par un autre agent, une fusion automatique si la CI passe. Plans, revues et bilan sont dans [`docs/aidd/`](docs/aidd/). Le projet de 2025 n'a pas été construit avec AIDD-Flow.
+La maintenance de décembre 2026 est une expérience menée avec AIDD-Flow **sans relecture humaine**, dans un cadre fixé à l'avance : un plan par lot, une revue indépendante par un autre agent, puis une fusion décidée par l'agent exécutant si les règles sont remplies (revue APPROVE, CI et prévisualisation vertes, test de bout en bout ou son repli pour les lots qui touchent le front ou les contrats, gates AIDD-Flow passés). Plans et revues sont dans [`docs/aidd/`](docs/aidd/) ; le bilan y sera ajouté à la fin du chantier. Le projet de 2025 n'a pas été construit avec AIDD-Flow.
 
 ## Licence
 
