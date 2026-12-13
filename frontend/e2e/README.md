@@ -28,6 +28,8 @@ Un fork neuf est créé à chaque exécution. Le wallet est simulé : un fournis
 
 Le nœud lit l'état de Sepolia à la demande. Un RPC public qui n'est pas un nœud d'archive (par exemple publicnode) répond « historical state ... is not available » quelques secondes après le démarrage du fork. Le RPC par défaut est donc la passerelle publique de Tenderly, qui sert l'état historique sans clé. `FORK_RPC_URL=<url>` permet d'en choisir un autre.
 
+Hardhat forke Sepolia une centaine de blocs en arrière (environ 25 minutes), pas sur le dernier bloc : un contrat déployé depuis moins de 25 minutes n'existe pas encore sur le fork (« returned no data ("0x") » sur son adresse). Après un déploiement, attendre avant de lancer le test.
+
 Une erreur du type `missing trie node`, `header not found`, `state unavailable` ou un code 403 vient du RPC distant, pas du code : il suffit de relancer, ce qui crée un fork neuf.
 
 ## Répétition du déploiement du Vault
