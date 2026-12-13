@@ -271,6 +271,39 @@ contract Vault is ERC4626, AccessControl, Pausable, ReentrancyGuard {
     }
 
     /**
+     * @notice Fonction mint non supportée
+     * @dev Le mint hérité d'ERC4626 contournait la pause et l'allocation. Utilisez deposit().
+     */
+    function mint(uint256, address) public pure override returns (uint256) {
+        revert MintNotSupported();
+    }
+
+    /**
+     * @notice Nombre maximal de parts mintables : 0, mint() n'est pas supporté
+     */
+    function maxMint(address) public pure override returns (uint256) {
+        return 0;
+    }
+
+    /**
+     * @notice Montant maximal retirable via withdraw() : 0, withdraw() n'est pas supporté
+     * @dev Les retraits passent par redeem()
+     */
+    function maxWithdraw(address) public pure override returns (uint256) {
+        return 0;
+    }
+
+    /**
+     * @notice Montant que redeem() verserait pour ce nombre de parts, frais de sortie déduits
+     * @param shares Nombre de parts à racheter
+     * @return Actifs reçus par le receveur, nets des frais de sortie
+     */
+    function previewRedeem(uint256 shares) public view override returns (uint256) {
+        uint256 assets = convertToAssets(shares);
+        return assets - (assets * exitFeeBps) / 10_000;
+    }
+
+    /**
      * @notice Rembourse les shares contre les actifs sous-jacents
      * @param shares Nombre de shares à rembourser
      * @param receiver Adresse recevant les actifs
@@ -280,6 +313,8 @@ contract Vault is ERC4626, AccessControl, Pausable, ReentrancyGuard {
      */
     function redeem(uint256 shares, address receiver, address owner) public whenNotPausedCustom nonReentrant override returns (uint256) {
         if (shares == 0) revert InvalidAmount();
+        // Un tiers ne peut racheter les parts d'un autre qu'avec son allowance
+        if (msg.sender != owner) _spendAllowance(owner, msg.sender, shares);
         uint256 assets = convertToAssets(shares);
 
         uint256 fee = (assets * exitFeeBps) / 10_000;

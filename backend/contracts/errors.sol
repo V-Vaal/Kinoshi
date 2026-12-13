@@ -35,6 +35,7 @@ error TokenNotRegistered(); // Token non enregistré dans le registry
 // Erreurs de vault
 error VaultAlreadyBootstrapped(); // Vault déjà initialisé
 error WithdrawNotSupported(); // Fonction de retrait non supportée
+error MintNotSupported(); // Fonction mint non supportée : utiliser deposit()
 
 // Erreurs d'oracle
 error PriceNotSet(); // Prix non défini pour un token

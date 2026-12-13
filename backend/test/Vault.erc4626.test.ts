@@ -102,6 +102,7 @@ describe("Vault.sol – Conformité ERC-4626 et droits sur les parts", function 
 
       const supplyBefore = await vault.totalSupply();
       const rwaBefore = await mockRWA1.balanceOf(await vault.getAddress());
+      const usdcBefore = await mockUSDC.balanceOf(await vault.getAddress());
       await expect(vault.connect(user2).mint(deposit, user2.address)).to.be
         .reverted;
 
@@ -110,7 +111,9 @@ describe("Vault.sol – Conformité ERC-4626 et droits sur les parts", function 
       expect(await mockRWA1.balanceOf(await vault.getAddress())).to.equal(
         rwaBefore
       );
-      expect(await mockUSDC.balanceOf(await vault.getAddress())).to.equal(0n);
+      expect(await mockUSDC.balanceOf(await vault.getAddress())).to.equal(
+        usdcBefore
+      );
     });
 
     it("revert avec l'erreur MintNotSupported, comme withdraw()", async function () {
