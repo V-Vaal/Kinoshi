@@ -116,15 +116,3 @@ export function isRealisticValue(
 ): boolean {
   return value > 0 && value < maxValue
 }
-
-/**
- * Log de debug pour les calculs de décimales
- * @param label - Label du log
- * @param data - Données à logger
- */
-export function debugDecimalCalculation(
-  label: string,
-  data: Record<string, any>
-): void {
-  console.log(`🔍 ${label}:`, data)
-}

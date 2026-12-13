@@ -131,67 +131,6 @@ const SimpleDepositForm: React.FC = () => {
       // Dispatcher l'événement de succès
       window.dispatchEvent(new Event('deposit-success'))
 
-      // Créer le snapshot RWA après un dépôt réussi
-      const savedAmount = parseFloat(amount)
-      if (savedAmount > 0 && allocations.length > 0) {
-        // Récupérer les prix oracle actuels pour créer le snapshot
-        const fetchOraclePrices = async () => {
-          try {
-            const { readContract } = await import('wagmi/actions')
-            const { wagmiConfig } = await import(
-              '@/components/RainbowKitAndWagmiProvider'
-            )
-            const { mockOracleAddress } = await import('@/constants')
-            const mockPriceFeedAbiJson = await import(
-              '@/abis/MockPriceFeed.abi.json'
-            )
-
-            const mockPriceFeedAbi = (mockPriceFeedAbiJson.abi ??
-              mockPriceFeedAbiJson) as readonly unknown[]
-
-            const prices: Record<string, number> = {}
-            for (const allocation of allocations.filter((a) => a.active)) {
-              try {
-                const result = await readContract(wagmiConfig, {
-                  abi: mockPriceFeedAbi,
-                  address: mockOracleAddress as `0x${string}`,
-                  functionName: 'getPrice',
-                  args: [allocation.token],
-                })
-                const [price, decimals] = result as [bigint, number]
-                prices[allocation.token] = parseFloat(
-                  formatUnits(price, decimals)
-                )
-              } catch (error) {
-                console.log(
-                  'Oracle price error for snapshot:',
-                  allocation.token,
-                  error
-                )
-                // Fallback aux prix par défaut
-                const defaultPrices: Record<string, number> = {
-                  [mockTokenAddresses.mGOLD]: 2000,
-                  [mockTokenAddresses.mBTC]: 45000,
-                  [mockTokenAddresses.mBONDS]: 100,
-                  [mockTokenAddresses.mEQUITY]: 50,
-                }
-                prices[allocation.token] = defaultPrices[allocation.token] || 1
-              }
-            }
-
-            // ✅ PHASE 1 - Plus besoin de créer un snapshot
-            // La logique ERC-4626 convertToAssets(userShares) gère tout automatiquement
-            console.log(
-              '✅ Dépôt réussi - convertToAssets(userShares) sera mis à jour automatiquement'
-            )
-          } catch (error) {
-            console.error('Erreur lors de la création du snapshot RWA:', error)
-          }
-        }
-
-        fetchOraclePrices()
-      }
-
       // Refresh immédiat pour mettre à jour les données
       ;(async () => {
         try {
@@ -259,15 +198,6 @@ const SimpleDepositForm: React.FC = () => {
     // Debug: afficher les valeurs exactes
     const userBalanceFormatted = formatUnits(userBalance, assetDecimals)
     const amountFormatted = formatUnits(amountBigInt, assetDecimals)
-
-    console.log('🔍 Validation solde:', {
-      userBalance: userBalanceFormatted,
-      amount: amountFormatted,
-      userBalanceBigInt: userBalance.toString(),
-      amountBigInt: amountBigInt.toString(),
-      hasEnough: userBalance >= amountBigInt,
-      difference: userBalance - amountBigInt,
-    })
 
     // Supprimer complètement la marge de sécurité
     if (userBalance < amountBigInt) {

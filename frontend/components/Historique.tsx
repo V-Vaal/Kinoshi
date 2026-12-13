@@ -63,13 +63,6 @@ const Historique: React.FC = () => {
           {history.map((item, idx) => {
             // Debug log pour les changements de prix
             if (item.type === 'Changement de prix') {
-              console.log('🔍 Historique Item:', {
-                type: item.type,
-                amount: item.amount,
-                details: item.details,
-                isPositive: item.isPositive,
-                hasPriceChange: item.isPositive !== undefined,
-              })
             }
 
             return (

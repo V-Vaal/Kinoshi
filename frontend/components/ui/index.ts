@@ -13,21 +13,8 @@ export {
 export { Input } from './input'
 export { Label } from './label'
 export { Progress } from './progress'
-export { Select, SelectGroup, SelectValue } from './select'
 export { Separator } from './separator'
-export { Slider } from './slider'
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs'
-export { Textarea } from './textarea'
-export { Tooltip } from './tooltip'
-export {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from './dialog'
 
 // Composants Kinoshi personnalisés
 export {
