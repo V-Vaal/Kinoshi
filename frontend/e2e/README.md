@@ -30,6 +30,10 @@ Le nœud lit l'état de Sepolia à la demande. Un RPC public qui n'est pas un n�
 
 Une erreur du type `missing trie node`, `header not found`, `state unavailable` ou un code 403 vient du RPC distant, pas du code : il suffit de relancer, ce qui crée un fork neuf.
 
+## Répétition du déploiement du Vault
+
+`E2E_DEPLOY_VAULT=1 npm run test:e2e` déploie d'abord le Vault du dépôt sur le fork, avec `backend/scripts/2-deploy.vault.sepolia.ts` (le compte du trésor est usurpé, aucune clé), relie le front à ce Vault par `NEXT_PUBLIC_VAULT_ADDRESS` et joue le même scénario contre lui. L'adresse déployée est écrite dans `backend/deployments/vault.sepolia.json` (ignoré par git).
+
 ## Limites
 
 - Le test n'est pas lancé par la CI : un fork alimenté par un RPC public y serait trop instable.

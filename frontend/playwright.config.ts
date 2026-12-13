@@ -3,6 +3,10 @@ import { defineConfig } from '@playwright/test'
 const FRONT_PORT = 3100
 const FORK_URL = 'http://127.0.0.1:8545'
 
+// E2E_DEPLOY_VAULT=1 : répétition du déploiement. Le Vault corrigé est déployé sur le
+// fork par le script du backend, et le front est relié à ce Vault.
+const deployVault = Boolean(process.env.E2E_DEPLOY_VAULT)
+
 // Test de bout en bout : un nœud Hardhat qui forke Sepolia (fork neuf à chaque
 // lancement, sur le dernier bloc) et le front en local relié à ce nœud.
 export default defineConfig({
@@ -24,10 +28,15 @@ export default defineConfig({
   webServer: [
     {
       name: 'fork',
-      command:
-        'npx hardhat node --config hardhat.fork.config.ts --hostname 127.0.0.1 --port 8545',
+      command: deployVault
+        ? 'node ../frontend/e2e/fork-with-vault.mjs'
+        : 'npx hardhat node --config hardhat.fork.config.ts --hostname 127.0.0.1 --port 8545',
       cwd: '../backend',
-      wait: { stdout: /Started HTTP and WebSocket JSON-RPC server/ },
+      wait: {
+        stdout: deployVault
+          ? /Vault déployé sur le fork/
+          : /Started HTTP and WebSocket JSON-RPC server/,
+      },
       // E2E_DEBUG=1 affiche le journal du nœud (requêtes JSON-RPC)
       stdout: process.env.E2E_DEBUG ? 'pipe' : 'ignore',
       timeout: 120_000,
@@ -36,7 +45,9 @@ export default defineConfig({
     },
     {
       name: 'front',
-      command: `npm run dev -- --port ${FRONT_PORT}`,
+      command: deployVault
+        ? `node e2e/front-with-vault.mjs ${FRONT_PORT}`
+        : `npm run dev -- --port ${FRONT_PORT}`,
       url: `http://127.0.0.1:${FRONT_PORT}`,
       timeout: 180_000,
       reuseExistingServer: false,

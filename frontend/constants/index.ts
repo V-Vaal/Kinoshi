@@ -4,7 +4,10 @@
 // 💡 Généré automatiquement par le script de déploiement
 // 📝 Ne pas utiliser en prod/testnet sans adaptation
 
-export const vaultAddress = '0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f'
+// NEXT_PUBLIC_VAULT_ADDRESS remplace l'adresse déployée : le test E2E s'en sert pour
+// jouer le scénario contre un Vault déployé sur son fork local. Absente, l'adresse ci-dessous s'applique.
+export const vaultAddress = (process.env.NEXT_PUBLIC_VAULT_ADDRESS ||
+  '0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f') as `0x${string}`
 export const tokenRegistryAddress = '0x9D174cF76CAFFB271a02D92E83A259b8455E327C'
 
 export const mockTokenAddresses = {
