@@ -21,7 +21,7 @@ Projet de formation (Alyra, 2025), **sur testnet uniquement, non audité**. Les 
   - `Vault.sol`, un ERC-4626 avec `AccessControl`, `Pausable` et `ReentrancyGuard`. `totalAssets` vient des allocations valorisées par l'oracle. `redeem` est personnalisé (frais de sortie, brûle les actifs tokenisés) et `withdraw`, `mint` sont désactivés.
   - `TokenRegistry.sol`, `MockPriceFeed.sol` et cinq mocks (USDC, or, BTC, obligations, actions).
 - `frontend/` : Next.js 15 (App Router), wagmi 2, viem 2, RainbowKit, Tailwind 4.
-- `docs/aidd/` : plans et revues de la maintenance de décembre 2026 (voir plus bas).
+- `docs/aidd/` : plans et revues de la maintenance de décembre 2026.
 
 ## Contrats sur Sepolia
 
@@ -74,13 +74,13 @@ Le front lit les contrats de Sepolia ; `NEXT_PUBLIC_RPC_URL_SEPOLIA` permet d'in
 
 ## Historique de sécurité
 
-- 2025 : une clé privée de test (compte `0x88FF…`, sans rôle admin sur le Vault, désormais abandonné) et une clé d'API Alchemy ont été publiées dans le dépôt, publiques depuis le 21/07/2025. Elles sont retirées du code en décembre 2026 mais restent dans l'historique git. L'app Alchemy a été supprimée le 14/12/2026 (la clé est révoquée) et le projet Vercel qui l'exposait dans son JavaScript public a été supprimé le même jour.
+- 2025 : une clé privée de test (compte `0x88FF…`, sans rôle admin sur le Vault, désormais abandonné) et une clé d'API Alchemy ont été publiées dans le dépôt, publiques depuis le 21/07/2025. Elles sont retirées du code en décembre 2026 mais restent dans l'historique git. L'app Alchemy et le projet Vercel qui exposait la clé dans son JavaScript public ont été supprimés le 14/12/2026 (fait rapporté, voir le [bilan](docs/aidd/BILAN.md)).
 - Décembre 2026 : la faille de `redeem` (rachat des parts d'un tiers sans allowance) est corrigée et le Vault redéployé à une nouvelle adresse, l'ancien étant abandonné ; voir la [PR #35](https://github.com/V-Vaal/Kinoshi/pull/35). Signalement d'une faille : voir [`SECURITY.md`](SECURITY.md).
 
 ## Maintenance de décembre 2026 (AIDD-Flow)
 
-La maintenance de décembre 2026 est une expérience AIDD-Flow **sans relecture humaine** pendant l'exécution, dans un cadre fixé à l'avance : un plan par lot, une revue par un autre agent, puis une fusion décidée par l'agent exécutant si les règles sont remplies (APPROVE, CI et prévisualisation vertes, test de bout en bout ou son repli, gates AIDD-Flow passés). Plans, revues et [bilan](docs/aidd/BILAN.md) sont dans [`docs/aidd/`](docs/aidd/). Le projet de 2025 n'a pas été construit avec AIDD-Flow.
+C'est une expérience AIDD-Flow **sans relecture humaine** pendant l'exécution, dans un cadre fixé à l'avance : un plan par lot, une revue par un autre agent, puis une fusion décidée par l'agent exécutant si les règles sont remplies (APPROVE, CI et prévisualisation vertes, test de bout en bout ou son repli si le lot touche le front ou les contrats, gates AIDD-Flow passés). Plans, revues et [bilan](docs/aidd/BILAN.md) sont dans [`docs/aidd/`](docs/aidd/). Le projet de 2025 n'a pas été construit avec AIDD-Flow.
 
 ## Licence
 
-Licence : MIT, voir [`LICENSE`](LICENSE).
+MIT, voir [`LICENSE`](LICENSE).

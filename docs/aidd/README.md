@@ -4,7 +4,7 @@ Le projet date de 2025 et n'a pas été construit avec AIDD-Flow. Sa remise en �
 
 ## Hypothèse
 
-AIDD-Flow est un cadre de travail avec un agent IA : plan écrit avant le code, revue, preuves de vérification, et une règle de fond : **un humain relit et approuve chaque fusion**. L'expérience teste si un cadre fixé à l'avance par un humain, plus une revue IA indépendante de l'agent qui code, peuvent remplacer cette relecture sur une maintenance bornée. Un seul cas, petit : aucune conclusion générale.
+AIDD-Flow est un cadre de travail avec un agent IA : plan écrit avant le code, revue, preuves de vérification, et une règle de fond : **un humain relit et approuve chaque fusion**. L'expérience teste si un cadre fixé à l'avance par un humain, plus une revue IA indépendante de l'agent qui code, peuvent remplacer cette relecture sur une maintenance bornée. Un seul cas, petit.
 
 ## Protocole
 
@@ -19,10 +19,10 @@ Le cadre complet est dans [`PLAN-RETENU.md`](PLAN-RETENU.md), copie du plan fig�
 
 ## Rôle de l'humain
 
-Un humain a validé l'audit, tranché les arbitrages les 08 et 09/12/2026 et fixé les règles et autorisations. Il n'a pas lu les diffs, approuvé aucune PR ni fait de test manuel pendant l'exécution. Des interventions non prévues ont eu lieu (connexion Vercel rapportée, réponse sur le lot 1, relances, lot 13, nettoyage du 14/12) : elles sont détaillées dans le bilan.
+Un humain a validé l'audit, tranché les arbitrages les 08 et 09/12/2026 et fixé les règles et autorisations. Il n'a lu aucun diff, approuvé aucune PR ni fait aucun test manuel pendant l'exécution. Des interventions non prévues ont eu lieu (connexion Vercel rapportée, réponse sur le lot 1, relances, lot 13, nettoyage du 14/12) : elles sont détaillées dans le bilan.
 
 ## Incident de sécurité
 
 Une clé privée de test était en clair dans `backend/scripts/mintMUSDC.ts` depuis le 21/07/2025. Son compte n'a aucun rôle d'administration sur les contrats déployés et aucune activité sur le mainnet. Il reste le `treasury` immuable du Vault de 2025, qui reçoit les frais de sortie et les parts d'amorçage ; ce Vault est vide. Le compte est abandonné. Le fichier est supprimé, mais l'historique n'est pas réécrit : la clé y reste lisible et est considérée comme compromise.
 
-Une clé d'API Alchemy figurait aussi dans quelques fichiers. Retirée du code mais lisible dans l'historique, l'agent n'a pas pu la révoquer : le plan ne l'autorisait pas à agir chez le fournisseur. Le 14/12/2026, à la demande d'un humain, la session de planification a supprimé l'app Alchemy (fait rapporté, non vérifié par l'exécutant ; détails dans le bilan).
+Une clé d'API Alchemy figurait aussi dans quelques fichiers. Retirée du code, elle reste lisible dans l'historique ; le plan ne permettait pas à l'agent de la révoquer chez le fournisseur. L'app Alchemy a été supprimée le 14/12/2026 (fait rapporté, voir le bilan).
