@@ -1,36 +1,28 @@
 # Maintenance de décembre 2026 : une expérience AIDD-Flow sans relecture humaine
 
-Le projet date de 2025 et n'a pas été construit avec AIDD-Flow. La remise en état de décembre 2026 est menée comme une expérience, décrite ici sans l'enjoliver.
+Le projet date de 2025 et n'a pas été construit avec AIDD-Flow. Sa remise en état de décembre 2026 est une expérience, décrite ici sans l'enjoliver. Le résultat est dans [`BILAN.md`](BILAN.md).
 
-## AIDD-Flow et sa règle habituelle
+## Hypothèse
 
-AIDD-Flow est un cadre de travail avec un agent IA : un plan écrit avant le code, une revue, des preuves de vérification, et une règle de fond : **un humain relit et approuve chaque fusion**.
+AIDD-Flow est un cadre de travail avec un agent IA : plan écrit avant le code, revue, preuves de vérification, et une règle de fond : **un humain relit et approuve chaque fusion**. L'expérience teste si un cadre fixé à l'avance par un humain, plus une revue IA indépendante de l'agent qui code, peuvent remplacer cette relecture sur une maintenance bornée. Un seul cas, petit.
 
-## L'hypothèse testée
+## Protocole
 
-Un cadre fixé à l'avance par un humain, plus une revue IA indépendante de l'agent qui écrit le code, peuvent-ils remplacer la relecture humaine sur une maintenance bornée ? Ici, aucune relecture humaine n'a lieu pendant l'exécution. C'est un seul cas, petit : il ne permet aucune conclusion générale.
+Le cadre complet est dans [`PLAN-RETENU.md`](PLAN-RETENU.md), copie du plan figée au lancement (seuls les chemins locaux et un fragment de clé d'API y sont masqués).
 
-## Le protocole
+- **Rôles.** Plan et audit : Claude Opus (effort xhigh). Implémentation, vérifications, PR et fusions : Claude Sonnet (effort high). Revue de chaque lot : un sous-agent Claude Opus (xhigh) au contexte neuf. Règles de décision : fixées par un humain dans le plan.
+- **Boucle par lot.** Plan court, implémentation sur une branche, revue (un second tour au plus), archivage du plan et de la revue dans `docs/aidd/NN-sujet/`, une PR par sujet.
+- **Gates.** Tests et couverture, CI, prévisualisation, contrôle du rendu dans le navigateur, test de bout en bout dès le lot 5, vérifications du harness AIDD-Flow (plan, revue, preuve de documentation).
+- **Fusion.** En squash, avec un APPROVE, tous les checks verts, la prévisualisation en succès, le test de bout en bout du lot vert (ou son repli) et les gates du harness passés.
+- **Arrêt.** Le lot reste non fusionné et le blocage est consigné en cas de deux demandes de modifications sur un même lot, de CI rouge après deux corrections, de régression non résolue, de connexion, captcha ou second facteur demandé, de nouveau secret, de besoin d'argent ou de mainnet, ou d'action hors périmètre.
+- **Retour arrière.** Si la production casse, l'agent fusionne un `git revert` et le lot est considéré comme bloqué.
 
-Le cadre complet est dans [`PLAN-RETENU.md`](PLAN-RETENU.md), copie du plan figée au lancement. Seuls les chemins locaux et un fragment de clé d'API y sont masqués (`[masqué]`).
+## Rôle de l'humain
 
-- **Rôles et modèles.** Plan et audit : Claude Opus (effort xhigh). Implémentation, vérifications, pull requests et fusions : Claude Sonnet (effort high). Revue de chaque lot : un sous-agent Claude Opus (effort xhigh), au contexte neuf, distinct de l'exécutant. Règles de décision : fixées par un humain dans le plan.
-- **Boucle par lot.** Un plan court, l'implémentation sur une branche, la revue indépendante (un second tour au plus), l'archivage du plan et de la revue dans `docs/aidd/NN-sujet/`, puis une pull request par sujet.
-- **Gates automatiques.** Tests et couverture, CI GitHub, déploiement de prévisualisation, contrôle du rendu dans le navigateur, test de bout en bout à partir du lot 5, et les vérifications du harness AIDD-Flow (validation du plan, de la revue, preuve de documentation).
-- **Règles de fusion.** Fusion en squash, seulement avec un verdict APPROVE, tous les checks verts, la prévisualisation en succès, le test de bout en bout du lot vert (ou son repli) et les gates du harness passés.
-- **Règles d'arrêt.** Le lot reste non fusionné et le blocage est consigné s'il y a deux demandes de modifications sur le même lot, une CI rouge après deux corrections, une régression non résolue, une demande de connexion, un captcha ou un second facteur, un nouveau secret, un besoin d'argent ou de mainnet, ou toute action hors du périmètre autorisé.
-- **Retour arrière.** Si la production casse après une fusion, l'agent ouvre et fusionne un `git revert`, et le lot est considéré comme bloqué.
-
-## Ce que l'humain a fait, et n'a pas fait
-
-Il a validé l'audit, tranché les arbitrages les 08 et 09/12/2026, fixé les règles et les autorisations limitées à ce chantier. Il n'a pas lu les diffs, n'a approuvé aucune pull request et n'a fait aucun test manuel pendant l'exécution. Il est toutefois intervenu à deux reprises le 13/12/2026, pendant l'exécution, ce que le plan n'avait pas prévu : il s'est connecté à Vercel dans le navigateur, ce qui a débloqué les prévisualisations protégées, puis il a répondu à une question de l'agent sur le lot 1 (refaire le contrôle de la prévisualisation selon le plan, puis appliquer les règles de fusion). Ces deux interventions sont détaillées dans le bilan.
+Un humain a validé l'audit, tranché les arbitrages les 08 et 09/12/2026 et fixé les règles et autorisations. Il n'a lu aucun diff, approuvé aucune PR ni fait aucun test manuel pendant l'exécution. Des interventions non prévues ont eu lieu (connexion Vercel rapportée, réponse sur le lot 1, relances, lot 13, nettoyage du 14/12) : elles sont détaillées dans le bilan.
 
 ## Incident de sécurité
 
-Une clé privée de test était en clair dans `backend/scripts/mintMUSDC.ts` depuis le 21/07/2025. Son compte n'a aucun rôle d'administration sur les contrats déployés et n'a aucune activité sur le mainnet. Il reste le `treasury` immuable du Vault déployé en 2025, qui reçoit les frais de sortie et les parts d'amorçage ; ce Vault est vide. Le compte est abandonné. Le fichier est supprimé du code, mais l'historique n'est pas réécrit : la clé y reste lisible et est considérée comme compromise.
+Une clé privée de test était en clair dans `backend/scripts/mintMUSDC.ts` depuis le 21/07/2025. Son compte n'a aucun rôle d'administration sur les contrats déployés et aucune activité sur le mainnet. Il reste le `treasury` immuable du Vault de 2025, qui reçoit les frais de sortie et les parts d'amorçage ; ce Vault est vide. Le compte est abandonné. Le fichier est supprimé, mais l'historique n'est pas réécrit : la clé y reste lisible et est considérée comme compromise.
 
-Une clé d'API Alchemy figurait aussi dans quelques fichiers. Elle est retirée du code, mais elle reste lisible dans l'historique, donc utilisable tant qu'elle n'est pas révoquée. Elle n'est pas révoquée à la date de cette pull request : le tableau de bord du fournisseur ne propose que la rotation ou la suppression de l'application entière, ce que le plan ne permettait pas à l'agent. La révocation revient au propriétaire du dépôt.
-
-## Bilan
-
-Un bilan factuel, écrit à la fin du chantier, sera ajouté dans `docs/aidd/BILAN.md`.
+Une clé d'API Alchemy figurait aussi dans quelques fichiers. Retirée du code, elle reste lisible dans l'historique ; le plan ne permettait pas à l'agent de la révoquer chez le fournisseur. L'app Alchemy a été supprimée le 14/12/2026 (fait rapporté, voir le bilan).
