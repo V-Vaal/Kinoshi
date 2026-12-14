@@ -9,7 +9,7 @@ Un Vault ERC-4626 qui, pour chaque dépôt en USDC, crée l'équivalent en quatr
 |---|---|---|
 | ![Accueil](docs/images/accueil.png) | ![Portefeuille](docs/images/portefeuille.png) | ![Dépôt](docs/images/depot.png) |
 
-Captures prises par le test E2E : la deuxième à l'arrivée sur la page, pendant le chargement des soldes (« ... ») ; la troisième juste après le dépôt, avant le rafraîchissement des données (« Aucun actif RWA trouvé », valeur « ... »).
+Captures prises par le test E2E : la deuxième pendant le chargement des soldes (« ... »), la troisième juste après le dépôt, avant le rafraîchissement (« Aucun actif RWA trouvé », valeur « ... »).
 
 ## Statut
 
@@ -36,7 +36,7 @@ Projet de formation (Alyra, 2025), **sur testnet uniquement, non audité**. Les 
 | mBONDS | [`0xDA5e992bE6DeBaB5DD117c1D159AF9ac5d9C36Ba`](https://sepolia.etherscan.io/address/0xDA5e992bE6DeBaB5DD117c1D159AF9ac5d9C36Ba) | [Sourcify](https://repo.sourcify.dev/11155111/0xDA5e992bE6DeBaB5DD117c1D159AF9ac5d9C36Ba) |
 | mEQUITY | [`0xEaB742DAF3cCcd542e6608893AEf5AE1BCE760a3`](https://sepolia.etherscan.io/address/0xEaB742DAF3cCcd542e6608893AEf5AE1BCE760a3) | [Sourcify](https://repo.sourcify.dev/11155111/0xEaB742DAF3cCcd542e6608893AEf5AE1BCE760a3) |
 
-Les huit contrats sont vérifiés sur Sourcify (correspondance exacte, pour ceux de 2025, recompilés depuis les sources du commit cb4d475, identiques à celles du dernier commit avant le déploiement du 21 juillet 2025). Aucun ne l'est sur Etherscan : son formulaire de vérification est derrière un contrôle anti-robot que l'expérience ne contourne pas. L'ancien Vault (`0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f`) est **abandonné** : voir l'historique de sécurité.
+Les huit contrats sont vérifiés sur Sourcify (correspondance exacte ; ceux de 2025 sont recompilés depuis les sources du commit cb4d475, identiques à celles du dernier commit avant le déploiement du 21/07/2025). Aucun ne l'est sur Etherscan : son formulaire est derrière un contrôle anti-robot que l'expérience ne contourne pas. L'ancien Vault (`0xE1752CB99678b5f2679A2Ae23CC479447FA01c1f`) est **abandonné** : voir l'historique de sécurité.
 
 ## Tester sur Sepolia
 
@@ -54,7 +54,7 @@ Prérequis : Node.js 22 et npm 10.
 (cd frontend && npm ci && cp .env.example .env.local && npm run dev)
 ```
 
-Le front lit les contrats de Sepolia ; `NEXT_PUBLIC_RPC_URL_SEPOLIA` permet d'indiquer un RPC. Les ABI se régénèrent avec `cd backend && npm run copyabis`. `npm run deploy:sepolia` (dans `backend/`) est le script du redéploiement de décembre 2026, réservé au compte administrateur `0x2491…cb49` : il recopie la configuration de l'ancien Vault et ne sert pas à un déploiement générique.
+Le front lit les contrats de Sepolia ; `NEXT_PUBLIC_RPC_URL_SEPOLIA` permet d'indiquer un RPC. Les ABI se régénèrent avec `cd backend && npm run copyabis`. `npm run deploy:sepolia` (dans `backend/`) est le script du redéploiement de décembre 2026, réservé au compte administrateur `0x2491…cb49` : il recopie la configuration de l'ancien Vault, sans servir à un déploiement générique.
 
 **Test de bout en bout** : `cd frontend && npm run test:e2e` joue le parcours complet (connexion, profil, mint, dépôt, refus de wallet, retrait) dans Chrome sur un fork local de Sepolia, avec un wallet simulé. Détails et limites dans [`frontend/e2e/README.md`](frontend/e2e/README.md).
 
@@ -66,7 +66,7 @@ Le front lit les contrats de Sepolia ; `NEXT_PUBLIC_RPC_URL_SEPOLIA` permet d'in
 
 - **Non audité** ; mocks publics, oracle modifiable, aucun déploiement sur mainnet.
 - Défauts de `redeem` **non corrigés** : le rachat total peut être bloqué par un changement de prix de l'oracle ou par un `burn` public d'un mock ; un don à un Vault vide permet d'inflater le prix de la part (la victime reçoit 0 part) ; `redeem` n'émet pas l'événement ERC-4626 `Withdraw` ; `maxRedeem` ne passe pas à 0 en pause.
-- La page `/admin` n'est protégée que côté client (affichage). Les écritures restent protégées on-chain : rôles `AccessControl` sur le Vault, `Ownable` sur le TokenRegistry et le MockPriceFeed. Trois appels de `/admin` visent des fonctions absentes des ABI (`toggleTokenStatus`, `withdrawTreasury`, `treasuryBalance`) : l'activation d'un token et le transfert de trésorerie ne peuvent pas fonctionner, et le solde de trésorerie affiche toujours 0.
+- La page `/admin` n'est protégée que côté client ; les écritures le sont on-chain (rôles `AccessControl` sur le Vault, `Ownable` sur le TokenRegistry et le MockPriceFeed). Trois appels de `/admin` visent des fonctions absentes des ABI (`toggleTokenStatus`, `withdrawTreasury`, `treasuryBalance`) : l'activation d'un token et le transfert de trésorerie ne peuvent pas fonctionner, et le solde de trésorerie affiche toujours 0.
 - Admin : un seul compte (EOA), sans timelock ; `accrueManagementFee` n'a pas de plafond (l'admin peut créer autant de parts qu'il veut, une fois par jour) ; `setAllocations` accepte les doublons ; `setFeeReceiver` et `setTokenActive` n'émettent pas d'événement.
 - Conception de démonstration : `redeem` minte l'USDC versé au lieu de rendre les dépôts, qui restent dans le Vault hors de `totalAssets` ; l'oracle n'a pas de date de fraîcheur ; l'optimizer du compilateur est désactivé.
 - Front : le bouton « Max » du retrait peut laisser « Retirer » désactivé ; un changement de compte entre l'approbation et le dépôt n'est pas détecté ; l'historique des prix de l'oracle est presque vide ; `npm run copy-abis` du front vise un mauvais chemin (utiliser celui du backend) ; `hardhat verify` ne vérifie plus sur Sourcify (hardhat-verify 2.1.4 appelle son API v1, supprimée) ; sur Etherscan, il demande une clé d'API (non testé).
@@ -74,12 +74,12 @@ Le front lit les contrats de Sepolia ; `NEXT_PUBLIC_RPC_URL_SEPOLIA` permet d'in
 
 ## Historique de sécurité
 
-- 2025 : une clé privée de test (compte `0x88FF…`, sans rôle admin sur le Vault, désormais abandonné) et une clé d'API Alchemy ont été publiées dans le dépôt, publiques depuis le 21/07/2025. Elles sont retirées du code en décembre 2026, mais restent dans l'historique git ; la clé Alchemy reste à révoquer.
+- 2025 : une clé privée de test (compte `0x88FF…`, sans rôle admin sur le Vault, désormais abandonné) et une clé d'API Alchemy ont été publiées dans le dépôt, publiques depuis le 21/07/2025. Elles sont retirées du code en décembre 2026 mais restent dans l'historique git. L'app Alchemy a été supprimée le 14/12/2026 (la clé est révoquée) et le projet Vercel qui l'exposait dans son JavaScript public a été supprimé le même jour.
 - Décembre 2026 : la faille de `redeem` (rachat des parts d'un tiers sans allowance) est corrigée et le Vault redéployé à une nouvelle adresse, l'ancien étant abandonné ; voir la [PR #35](https://github.com/V-Vaal/Kinoshi/pull/35). Signalement d'une faille : voir [`SECURITY.md`](SECURITY.md).
 
 ## Maintenance de décembre 2026 (AIDD-Flow)
 
-La maintenance de décembre 2026 est une expérience menée avec AIDD-Flow **sans relecture humaine**, dans un cadre fixé à l'avance : un plan par lot, une revue indépendante par un autre agent, puis une fusion décidée par l'agent exécutant si les règles sont remplies (revue APPROVE, CI et prévisualisation vertes, test de bout en bout ou son repli pour les lots qui touchent le front ou les contrats, gates AIDD-Flow passés). Plans et revues sont dans [`docs/aidd/`](docs/aidd/) ; le bilan y sera ajouté à la fin du chantier. Le projet de 2025 n'a pas été construit avec AIDD-Flow.
+La maintenance de décembre 2026 est une expérience AIDD-Flow **sans relecture humaine** pendant l'exécution, dans un cadre fixé à l'avance : un plan par lot, une revue par un autre agent, puis une fusion décidée par l'agent exécutant si les règles sont remplies (APPROVE, CI et prévisualisation vertes, test de bout en bout ou son repli, gates AIDD-Flow passés). Plans, revues et [bilan](docs/aidd/BILAN.md) sont dans [`docs/aidd/`](docs/aidd/). Le projet de 2025 n'a pas été construit avec AIDD-Flow.
 
 ## Licence
 
