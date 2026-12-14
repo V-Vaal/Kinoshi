@@ -62,7 +62,6 @@ Le plan prévoyait zéro relecture de code. S'y sont ajoutés :
 
 ## Ce qui n'est pas fait
 
-- Protection de `main` : à poser par un humain après la fusion de la #40.
 - 26 alertes ouvertes (8 hautes, 13 moyennes, 5 faibles, aucune critique), sans correctif compatible avec les dépendances parentes ; les exécutions « Dependabot Updates » en échec signalent `security_update_not_possible` (2 occurrences côté front, 5 côté backend, journaux du 13/12 relevés par l'exécutant). `postcss` (4) est épinglé par `next` 15.5.29 ; le backend (12, outillage Hardhat jamais déployé) exigerait des versions majeures, `hardhat-ignition` 3 étant en conflit avec `hardhat-verify` 2 ; `css-what`, `decode-uri-component`, `uuid`, `zod` (7) sont imbriqués sous RainbowKit, WalletConnect, MetaMask SDK et viem ; `ws` du front (3, dont 2 hautes) relèverait d'un override non testé.
 - Aucun contrat vérifié sur Etherscan (Sourcify seulement).
 - Défauts de `redeem` antérieurs et limites de conception : non corrigés, listés dans le README.
