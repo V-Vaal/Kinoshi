@@ -22,7 +22,7 @@ Onze lots ont été fusionnés sur `main` le 13 décembre 2026, un par PR, avec 
 
 Les réglages du dépôt (topics, suppression automatique des branches fusionnées, projets désactivés, signalement privé) et la suppression de 15 branches fusionnées se sont faits hors PR, au lot 10 et au lot 11. La protection de `main` n'est pas posée à la date de ce bilan : elle doit l'être après sa fusion.
 
-Mesures : tests des contrats de 92 à 105, couverture des branches de 80,33 % à 82,26 % (100 % des lignes dans les deux cas, mocks exclus). Alertes Dependabot : la fusion du lot 1 en a fermé 42, dont 4 critiques, celle du lot 6 en a fermé 227, dont 7 critiques ; 28 restent ouvertes, aucune critique (relevé de l'API GitHub, qui date les fermetures).
+Mesures : tests des contrats de 92 à 105, couverture des branches de 80,33 % à 82,26 % (100 % des lignes dans les deux cas, mocks exclus). Alertes Dependabot : la fusion du lot 1 en a fermé 42, dont 4 critiques, celle du lot 6 en a fermé 225, dont 7 critiques ; 28 restent ouvertes, aucune critique (relevé de l'API GitHub, qui date les fermetures).
 
 ## Revue indépendante
 
@@ -41,10 +41,10 @@ Les revues se sont aussi trompées : au lot 10, le premier tour a appelé « bou
 
 ## Règles d'arrêt déclenchées
 
-- Lot 1 : les previews Vercel redirigeaient vers une connexion, ce que le plan interdit de franchir. La fusion a été suspendue jusqu'à ce que les previews deviennent accessibles par la session du navigateur de Val.
-- Révocation de la clé Alchemy : l'application n'offre que « Rotate API key » et « Delete App ». Elle n'a pas été révoquée.
+- Lot 1 : les previews Vercel redirigeaient vers une connexion, ce que le plan interdit de franchir. La fusion a été suspendue jusqu'à ce que les previews deviennent accessibles : une connexion humaine à Vercel dans le navigateur les a rendues consultables.
+- Révocation de la clé Alchemy : le plan ne permettait pas à l'agent de la supprimer dans le compte du fournisseur. Elle n'a pas été révoquée ; la suppression revient à un humain, dans le compte Alchemy.
 - Lot 7b : le formulaire de vérification d'Etherscan affiche un contrôle Cloudflare. Selon le journal, rien n'a été cliqué, et Etherscan n'a pas été retenté au lot 11.
-- Lot 12 (ce bilan) : deux `CHANGES_REQUESTED` consécutifs sur le même lot, ce que le plan traite comme une règle d'arrêt. Le premier relevait des chiffres et d'affirmations sans source (dont un chiffre d'alertes faux), le second de deux phrases restantes. Le lot est laissé non fusionné ; les deux correctifs du second tour ont été appliqués après coup, sans nouvelle revue. La protection de `main`, prévue après la fusion du bilan, n'est pas posée.
+- Lot 12 (ce bilan) : deux `CHANGES_REQUESTED` consécutifs sur le même lot, ce que le plan traite comme une règle d'arrêt. Le premier relevait des chiffres et d'affirmations sans source (dont un chiffre d'alertes faux), le second de deux phrases restantes. Le lot est laissé non fusionné ; les deux correctifs du second tour ont été appliqués après coup, sans nouvelle revue, de même que les corrections de relecture humaine qui ont suivi (chiffre des alertes du lot 6, formulation des interventions humaines). La protection de `main`, prévue après la fusion du bilan, n'est pas posée. La règle d'arrêt a rendu la décision à un humain, et ce bilan a été fusionné après relecture humaine.
 
 Aucune autre règle d'arrêt n'a été déclenchée avant le lot 12. Le déploiement du Vault a eu lieu sans repli : 1 déploiement et 3 transactions de configuration, toutes par le compte `0x2491…cb49` (nonces 207 à 210). Le premier lancement du script s'est arrêté juste après la création du Vault (un RPC en retard renvoyait « 0x ») ; la configuration a été reprise sans second déploiement, comme le plan le prévoyait.
 
@@ -57,13 +57,13 @@ Un échec de CI : au lot 6, `npm ci` sous Node 22 et npm 10 échouait (« Missin
 ## Interventions humaines
 
 Le plan prévoyait zéro relecture de code. Ce qui s'est quand même passé :
-- Les previews Vercel, qui redirigeaient vers une connexion, sont devenues accessibles en cours de session, une session Vercel étant active dans le navigateur. D'après un message relayé par la session de planification, Val s'était connecté ; l'agent ne l'a pas vérifié. Le plan ne prévoyait pas cette intervention.
-- Une réponse de Val sur le lot 1, relayée par la session de planification : refaire le contrôle du preview selon le plan, puis appliquer les règles de fusion ; si Vercel demandait quoi que ce soit, contrôler un build local dans Chrome à la place, consigné comme écart ; reporter sharp au lot 6. Selon ce message, il ne contenait aucune autorisation nouvelle ; le repli par build local n'était pourtant pas dans le plan.
-- Selon l'exécutant, Val a relancé le chantier deux fois, après une interruption de la session puis après une limite d'usage (seul ce dernier arrêt figure dans le journal).
+- Une connexion humaine à Vercel dans le navigateur a rendu les previews accessibles, alors qu'elles redirigeaient vers une connexion. La session de planification a constaté le 13/12/2026 que les deux previews de la PR #11 s'affichaient sans connexion. Le plan ne prévoyait pas cette intervention.
+- Une réponse humaine sur le lot 1, relayée par la session de planification : refaire le contrôle du preview selon le plan, puis appliquer les règles de fusion ; si Vercel demandait quoi que ce soit, contrôler un build local dans Chrome à la place, consigné comme écart ; reporter sharp au lot 6. Selon ce message, il ne contenait aucune autorisation nouvelle ; le repli par build local n'était pourtant pas dans le plan.
+- Selon l'exécutant, un humain a relancé le chantier deux fois, après une interruption de la session puis après une limite d'usage (seul ce dernier arrêt figure dans le journal).
 
 ## Ce qui n'est pas fait
 
-- La clé Alchemy exposée en 2025 n'est pas révoquée.
+- La clé Alchemy exposée en 2025 n'est pas révoquée : elle reste à supprimer par un humain dans le compte Alchemy.
 - Les 14 PR Dependabot encore ouvertes (#15 à #18, #21, #22, #26 à #31, #33, #34) n'étaient pas couvertes par l'autorisation. La dernière exécution « Dependabot Updates » relevée en fin de chantier est en échec. Le critère de fin de chantier « aucune PR Dependabot ouverte » n'est donc pas atteint.
 - 28 alertes Dependabot restent ouvertes : 9 hautes (3 backend, 6 frontend), 14 moyennes, 5 faibles.
 - Les contrats ne sont vérifiés sur Etherscan pour aucun des huit (Sourcify seulement).
