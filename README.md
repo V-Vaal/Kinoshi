@@ -83,4 +83,4 @@ La maintenance de décembre 2026 est une expérience menée avec AIDD-Flow **san
 
 ## Licence
 
-Aucun fichier de licence dans le dépôt. Les sources de `backend/contracts/` portent l'en-tête `SPDX-License-Identifier: MIT` ; le reste du code ne déclare aucune licence.
+Licence : MIT, voir [`LICENSE`](LICENSE).
